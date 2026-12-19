@@ -20,14 +20,16 @@
 
 ## Live Status (Antigravity-managed)
 - Current Phase: Phase 1 (Framing & Data Audit)
-- Current Step: Step 2 (Missingness Audit & Data-Quality Log)
-- Last Completed Step: Step 1 (shape 307511x122, TARGET 0.080729)
+- Current Step: Step 4 (Remaining EDA charts / Phase 2 prep)
+- Last Completed Step: Step 3 (EDA charts: 01_missing_top20.png, 02_segments_age_edu.png, 03_ext_source_2_deciles.png; reports/summary.md updated)
 - Test Set Status: Locked / Untouched
 - Key Metrics Snapshot: pending
 - Open Blockers: none
-- Evening Note: pending
+- Evening Note: Phase 1 Step 3 EDA charts (missingness, age/education segments, EXT_SOURCE_2 deciles) documented in reports/summary.md.
 
 ## Change Log
 | Date | Phase / Step | Summary | Source |
 | :--- | :--- | :--- | :--- |
 | 2026-12-18 | Phase 1 / Step 1 | Verified `application_train.csv` `(307511, 122)`, `TARGET` `0.080729`, `0` duplicate IDs, `196` dictionary rows. | User notebook output |
+| 2026-12-19 | Phase 1 / Step 2 | Audited missingness (67 columns up to 69.87%), `DAYS_EMPLOYED == 365243` (55,374 / 18.01%), `CODE_GENDER == 'XNA'` (4), age range 20.5–69.07 years; updated `reports/summary.md`. | User confirmation |
+| 2026-12-19 | Phase 1 / Step 3 | Documented confirmed EDA charts (`01_missing_top20.png`, `02_segments_age_edu.png`, `03_ext_source_2_deciles.png`) under `## 4. EDA Findings & Charts` in `reports/summary.md`. | `reports/figures/*.png` & `notebooks/01_eda.ipynb` |

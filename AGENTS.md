@@ -40,7 +40,8 @@
 - `reports/` — `figures/`, `summary.md`
 
 ## CONTEXT.md Update Rules (Automatic Edits)
-- You may only edit `CONTEXT.md` automatically (and `reports/summary.md` only when explicitly asked). Do NOT modify any other file unless requested.
-- Inside `CONTEXT.md`, update **only** the `## Live Status (Antigravity-managed)` fields and append a single dated row to the `## Change Log` table, then stop.
-- Never overwrite, shorten, or delete earlier phase definitions, leakage rules, honesty caveats, or previously verified metrics.
-- Require a verified source (a pasted notebook cell output, a script run output, or explicit user confirmation) before changing `Key Metrics Snapshot` or marking a step complete. Never guess or fill in placeholder metrics.
+- You may only edit `CONTEXT.md`, `reports/summary.md`, and `reports/notes_draft.md` automatically. Do NOT modify any other file unless explicitly requested.
+- In `CONTEXT.md`: update **only** `## Live Status (Antigravity-managed)` fields and append one dated row to `## Change Log`.
+- In `reports/summary.md`: append or update **only** the active phase's findings/tables under its existing section heading (Data-Quality Log, EDA charts/findings, baselines, models/calibration, business impact/SHAP, fairness/deployment/banking link). Never overwrite earlier sections, caveats (not-India data, no rupee-savings claims, separate banking dashboard), or previously verified tables.
+- In `reports/notes_draft.md`: append concise notes under the active phase heading after confirmed steps. Keep it strictly as a scratchpad—do not copy unverified numbers into `README.md` or `reports/summary.md`.
+- Require a verified source (pasted notebook/script output or explicit user confirmation) before writing or changing any metric or marking a step complete. Never guess or fill in placeholder metrics, then stop.
