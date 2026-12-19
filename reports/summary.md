@@ -40,10 +40,31 @@
   ![Default Rate Across EXT_SOURCE_2 Deciles](figures/03_ext_source_2_deciles.png)
 
 ## 5. Baselines & Evaluation
-*Pending Phase 2.*
+5-fold stratified OOF evaluation on the 80% training split (20% held-out test set remains locked):
+
+| Model | ROC-AUC | Gini | PR-AUC | KS | Brier | Acc@0.5 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Dummy (prior) | 0.5000 | -0.0000 | 0.0807 | 0.0000 | 0.0742 | 0.9193 |
+| Logistic Regression (`class_weight="balanced"`) | 0.7454 | 0.4908 | 0.2180 | 0.3656 | 0.2036 | 0.6878 |
+
+- **Calibration caveat:** `class_weight="balanced"` improves ranking (ROC-AUC `0.7454`, KS `0.3656`) but shifts predicted probabilities upward toward 50% rather than the ~8.07% base rate (raising Brier to `0.2036`), so probability calibration is required before applying expected-profit cut-offs.
+- **Calibration curve ([04_baseline_calibration.png](figures/04_baseline_calibration.png)):**
+
+  ![5-Fold OOF Calibration Curve (Training Pool Only)](figures/04_baseline_calibration.png)
 
 ## 6. Models & Calibration
-*Pending Phase 3.*
+5-fold stratified OOF evaluation on the 80% training split (20% held-out test set remains locked):
+
+| Model | ROC-AUC | Brier |
+| :--- | :---: | :---: |
+| LightGBM (raw) | 0.7636 | — |
+| LightGBM + Platt (Sigmoid) | 0.7623 | 0.0677 |
+| LightGBM + Isotonic | 0.7620 | 0.0676 |
+
+- **Calibration choice:** Platt/Sigmoid is preferred over Isotonic for smooth out-of-range and live scoring while achieving virtually identical Brier (`0.0677` vs `0.0676`) and slightly higher ROC-AUC (`0.7623` vs `0.7620`).
+- **Calibration comparison ([05_lgb_calibration.png](figures/05_lgb_calibration.png)):**
+
+  ![Phase 3 Calibration Comparison (Training Pool OOF)](figures/05_lgb_calibration.png)
 
 ## 7. Business Impact & SHAP
 *Pending Phase 4.*
