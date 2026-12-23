@@ -67,7 +67,37 @@
   ![Phase 3 Calibration Comparison (Training Pool OOF)](figures/05_lgb_calibration.png)
 
 ## 7. Business Impact & SHAP
-*Pending Phase 4.*
+*All margin and LGD assumptions below are hypothetical placeholders for methodology illustration only (Home Credit is not Indian lending data; no real-world rupee savings are claimed).*
+
+- **LGD Sensitivity (5-Fold OOF, Placeholder Assumptions):**
+
+  | LGD | Best Cut-off PD | Approval Rate (%) | Approved Bad Rate (%) | Approve-All Bad Rate (%) |
+  | :---: | :---: | :---: | :---: | :---: |
+  | 0.40 | 0.230 | 93.92 | 6.52 | 8.07 |
+  | 0.60 | 0.165 | 87.90 | 5.64 | 8.07 |
+  | 0.80 | 0.130 | 82.22 | 5.00 | 8.07 |
+
+  ![Expected-Profit Sweep & LGD Sensitivity](figures/06_profit_lgd_sensitivity.png)
+
+- **Three-Way Risk Band OOF Distribution:**
+  - **Approve:** `87.90%`
+  - **Manual Review:** `6.94%`
+  - **Reject:** `5.16%`
+
+- **Explainability ([07_shap_summary.png](figures/07_shap_summary.png)):** Top global drivers include `EXT_SOURCE_MEAN`, `CREDIT_TERM`, `EXT_SOURCE_3`, `CREDIT_GOODS_RATIO`, and `CODE_GENDER`.
+
+  ![SHAP Summary Plot](figures/07_shap_summary.png)
+
+- **`CODE_GENDER` Fairness Ablation (5-Fold OOF):**
+  - With `CODE_GENDER`: ROC-AUC `0.7644`
+  - Without `CODE_GENDER`: ROC-AUC `0.7634`
+
+- **One-Shot Held-Out Test Metrics (20% Locked Split):**
+  - **ROC-AUC:** `0.7697`
+  - **Gini:** `0.5394`
+  - **PR-AUC:** `0.2633`
+  - **KS:** `0.3995`
+  - **Brier:** `0.0669`
 
 ## 8. Fairness, Deployment & Banking Link
 *Pending Phase 4–5.*
