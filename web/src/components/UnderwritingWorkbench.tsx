@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   FlaskConical,
   HelpCircle,
+  Info,
   Loader2,
   RotateCcw,
   Server,
@@ -118,6 +119,45 @@ function getPlainDriver(feature: string): { label: string; hint: string } {
       label: feature.replaceAll("_", " "),
       hint: "Application-time model factor",
     }
+  );
+}
+
+function FieldLabel({
+  label,
+  info,
+  align = "center",
+}: {
+  label: string;
+  info: string;
+  align?: "left" | "center" | "right";
+}) {
+  const posClass =
+    align === "left"
+      ? "left-0"
+      : align === "right"
+        ? "right-0"
+        : "left-1/2 -translate-x-1/2";
+
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9EA5A8]">
+      <span>{label}</span>
+      <span className="group relative inline-flex items-center">
+        <button
+          type="button"
+          onClick={(e) => e.preventDefault()}
+          aria-label={`About ${label}`}
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[rgba(237,231,220,0.2)] text-[#9EA5A8] transition-colors hover:border-[#E8913C] hover:text-[#E8913C] focus:border-[#E8913C] focus:text-[#E8913C] focus:outline-none"
+        >
+          <Info className="h-2.5 w-2.5" strokeWidth={2} />
+        </button>
+        <span
+          role="tooltip"
+          className={`pointer-events-none absolute bottom-full z-30 mb-2 w-60 rounded-lg border border-[rgba(237,231,220,0.18)] bg-[#101317] p-2.5 text-[11px] font-normal leading-relaxed text-[#EDE7DC] opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 ${posClass}`}
+        >
+          {info}
+        </span>
+      </span>
+    </span>
   );
 }
 
@@ -363,9 +403,11 @@ export function UnderwritingWorkbench() {
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Annual Household Income
-                </span>
+                <FieldLabel
+                  label="Annual Household Income"
+                  align="left"
+                  info="Total yearly income reported by the applicant. Higher income lowers the repayment-to-income burden and reduces default risk."
+                />
                 <input
                   type="number"
                   min={1000}
@@ -381,9 +423,11 @@ export function UnderwritingWorkbench() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Requested Loan Amount
-                </span>
+                <FieldLabel
+                  label="Requested Loan Amount"
+                  align="right"
+                  info="Total credit principal requested. Larger loans relative to income or asset price increase repayment burden and default risk."
+                />
                 <input
                   type="number"
                   min={1000}
@@ -399,9 +443,11 @@ export function UnderwritingWorkbench() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Annual Loan Repayment (Installment)
-                </span>
+                <FieldLabel
+                  label="Annual Loan Repayment (Installment)"
+                  align="left"
+                  info="Yearly scheduled loan payment. Used with loan amount to estimate repayment duration and with income to gauge affordability."
+                />
                 <input
                   type="number"
                   min={500}
@@ -417,9 +463,11 @@ export function UnderwritingWorkbench() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Purchase / Asset Price
-                </span>
+                <FieldLabel
+                  label="Purchase / Asset Price"
+                  align="right"
+                  info="Price of the goods or asset being financed. Borrowing significantly more than the asset price signals higher leverage."
+                />
                 <input
                   type="number"
                   min={1000}
@@ -443,9 +491,11 @@ export function UnderwritingWorkbench() {
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Applicant Age (Years)
-                </span>
+                <FieldLabel
+                  label="Applicant Age (Years)"
+                  align="left"
+                  info="Age of the applicant at submission. Historically, older applicants exhibit lower average default rates."
+                />
                 <input
                   type="number"
                   min={18}
@@ -462,9 +512,11 @@ export function UnderwritingWorkbench() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Years in Current Employment
-                </span>
+                <FieldLabel
+                  label="Years in Current Employment"
+                  align="right"
+                  info="Length of tenure at the current employer. Longer, stable employment generally lowers estimated default risk."
+                />
                 <input
                   type="number"
                   min={0}
@@ -481,9 +533,11 @@ export function UnderwritingWorkbench() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Highest Education Level
-                </span>
+                <FieldLabel
+                  label="Highest Education Level"
+                  align="left"
+                  info="Applicant's education tier at application. Higher attainment correlates with lower historical default rates."
+                />
                 <select
                   value={form.NAME_EDUCATION_TYPE}
                   onChange={(e) => {
@@ -501,9 +555,11 @@ export function UnderwritingWorkbench() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Primary Income Source
-                </span>
+                <FieldLabel
+                  label="Primary Income Source"
+                  align="right"
+                  info="Employment or income category (such as Working, State servant, or Pensioner). Captures differences in income stability."
+                />
                 <select
                   value={form.NAME_INCOME_TYPE}
                   onChange={(e) => {
@@ -535,9 +591,11 @@ export function UnderwritingWorkbench() {
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#9EA5A8]">
-                    Credit Score 1
-                  </span>
+                  <FieldLabel
+                    label="Credit Score 1"
+                    align="left"
+                    info="Normalized external credit bureau score (0 to 1, optional). Higher values indicate stronger credit standing; uncheck Available if missing."
+                  />
                   <label className="inline-flex items-center gap-1 text-[11px] text-[#9EA5A8]">
                     <input
                       type="checkbox"
@@ -577,9 +635,11 @@ export function UnderwritingWorkbench() {
               </div>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Credit Score 2
-                </span>
+                <FieldLabel
+                  label="Credit Score 2"
+                  align="center"
+                  info="Primary normalized external credit bureau score (0 to 1). One of the strongest predictors—higher scores sharply lower default risk."
+                />
                 <input
                   type="number"
                   min={0}
@@ -596,9 +656,11 @@ export function UnderwritingWorkbench() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#9EA5A8]">
-                  Credit Score 3
-                </span>
+                <FieldLabel
+                  label="Credit Score 3"
+                  align="right"
+                  info="Third normalized external credit bureau score (0 to 1). Combined with the other scores to form the average external bureau rating."
+                />
                 <input
                   type="number"
                   min={0}
