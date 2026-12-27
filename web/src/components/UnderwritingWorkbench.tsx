@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { CountUpNumber } from "@/components/CountUpNumber";
+import { HoldToResetButton } from "@/components/HoldToResetButton";
 import {
   Activity,
   AlertCircle,
@@ -10,7 +11,6 @@ import {
   FlaskConical,
   HelpCircle,
   Loader2,
-  RotateCcw,
   Server,
   ShieldAlert,
   Sparkles,
@@ -303,18 +303,7 @@ export function UnderwritingWorkbench() {
               approval decision.
             </p>
           </div>
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 350, damping: 20 }}
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#EDE7DC] transition-colors hover:bg-[#EDE7DC] hover:text-[#0A0C0E]"
-            style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset
-          </motion.button>
+          <HoldToResetButton onReset={handleReset} />
         </div>
 
         {/* Presets */}
