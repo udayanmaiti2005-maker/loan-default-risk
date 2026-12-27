@@ -168,25 +168,23 @@ export function EditorialShowcase({ onNavigate }: EditorialShowcaseProps) {
         fontFamily: "var(--font-sora), sans-serif",
       }}
     >
-      {/* Editorial Glassmorphism Sub-Nav (58px height, 14px blur) */}
+      {/* Editorial Glassmorphism Sub-Nav (56px height, 14px blur) */}
       <div
-        className="sticky top-0 z-20 flex h-[58px] items-center justify-between border-b px-6"
+        className="sticky top-0 z-20 flex h-14 items-center justify-between border-b px-6"
         style={{
-          borderColor: "rgba(237, 231, 220, 0.13)",
-          backgroundColor: "rgba(10, 12, 14, 0.72)",
+          borderColor: "rgba(237, 231, 220, 0.09)",
+          backgroundColor: "rgba(10, 12, 14, 0.78)",
           backdropFilter: "blur(14px)",
         }}
       >
-        <span
-          className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]"
-        >
-          EDITORIAL EDITION · HOME CREDIT PD
+        <span className="text-xs font-medium text-[#9EA5A8]">
+          Home Credit Default Risk
         </span>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate?.("simulator")}
-            className="rounded-full border px-[1.5rem] py-[0.6rem] text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#EDE7DC] transition-all duration-300 ease-in-out hover:bg-[#EDE7DC] hover:text-[#0A0C0E]"
+            className="rounded-full border px-6 py-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#EDE7DC] transition-colors duration-300 ease-in-out hover:bg-[#EDE7DC] hover:text-[#0A0C0E]"
             style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
           >
             Open Simulator
@@ -288,8 +286,8 @@ export function EditorialShowcase({ onNavigate }: EditorialShowcaseProps) {
             className="font-bold text-[#EDE7DC]"
           >
             Leakage-free default prediction,{" "}
-            <em className="italic text-[#E8913C]">calibrated</em> for
-            transparent three-band underwriting.
+            <span className="text-[#E8913C]">calibrated</span> for transparent
+            three-band underwriting
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-[#9EA5A8]">
             Built on 307,511 Home Credit applications (non-India dataset).

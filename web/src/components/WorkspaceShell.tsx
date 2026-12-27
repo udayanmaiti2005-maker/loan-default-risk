@@ -58,39 +58,38 @@ export function WorkspaceShell() {
     <div className="min-h-screen bg-[#0A0C0E] pb-28 text-[#EDE7DC]">
       {/* Fixed/Sticky Dark Glassmorphism Top Navigation (58px, 14px blur) */}
       <header
-        className="sticky top-0 z-30 h-[58px] border-b"
+        className="sticky top-0 z-30 h-14 border-b"
         style={{
-          borderColor: "rgba(237, 231, 220, 0.13)",
-          backgroundColor: "rgba(10, 12, 14, 0.78)",
+          borderColor: "rgba(237, 231, 220, 0.09)",
+          backgroundColor: "rgba(10, 12, 14, 0.82)",
           backdropFilter: "blur(14px)",
         }}
       >
         <div className="relative mx-auto flex h-full max-w-7xl items-center justify-center px-4 sm:px-6 lg:px-8">
           <motion.button
             type="button"
-            whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setActiveTab("overview")}
-            className="flex items-center gap-2.5 text-center"
+            className="flex items-center gap-2.5 text-center transition-opacity hover:opacity-90"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8913C]/40 bg-[#E8913C]/15 text-[#E8913C]">
-              <ShieldCheck className="h-4 w-4" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8913C]/30 bg-[#E8913C]/10 text-[#E8913C]">
+              <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
             </div>
             <div className="flex flex-wrap items-baseline justify-center gap-2">
               <span
                 style={{ fontFamily: "var(--font-syne), sans-serif" }}
-                className="text-base font-extrabold tracking-[-0.03em] text-[#EDE7DC] sm:text-lg"
+                className="text-base font-bold tracking-[-0.02em] text-[#EDE7DC] sm:text-lg"
               >
                 CREDITRISK
               </span>
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]">
-                UNDERWRITING EXPLORER
+              <span className="text-xs font-medium tracking-wide text-[#9EA5A8]">
+                Underwriting Explorer
               </span>
             </div>
           </motion.button>
 
-          <div className="absolute right-4 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] sm:right-6 lg:right-8">
-            <span className="hidden rounded-full border border-[#2E6B72]/50 bg-[#2E6B72]/20 px-3 py-1 text-[#EDE7DC] sm:inline-flex">
+          <div className="absolute right-4 flex items-center gap-2 sm:right-6 lg:right-8">
+            <span className="hidden font-mono text-xs tabular-nums text-[#9EA5A8] sm:inline-flex">
               AUC 0.7697
             </span>
           </div>

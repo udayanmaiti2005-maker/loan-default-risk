@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { CountUpNumber } from "@/components/CountUpNumber";
-import { HoldToResetButton } from "@/components/HoldToResetButton";
 import {
   Activity,
   AlertCircle,
@@ -11,9 +10,9 @@ import {
   FlaskConical,
   HelpCircle,
   Loader2,
+  RotateCcw,
   Server,
   ShieldAlert,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   XCircle,
@@ -299,20 +298,28 @@ export function UnderwritingWorkbench() {
               Loan Application Simulator
             </h2>
             <p className="mt-0.5 text-xs text-[#9EA5A8]">
-              Adjust applicant details below or pick a sample profile to test the
-              approval decision.
+              Adjust applicant details or pick a sample profile to test the
+              approval decision
             </p>
           </div>
-          <HoldToResetButton onReset={handleReset} />
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            onClick={handleReset}
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-[#EDE7DC] transition-colors hover:bg-white/[0.06]"
+            style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+          >
+            <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
+            Reset
+          </motion.button>
         </div>
 
         {/* Presets */}
         <div className="mb-6">
-          <div className="mb-2.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#E8913C]">
-            <Sparkles className="h-3.5 w-3.5" />
-            Try a Sample Applicant Profile
+          <div className="mb-2.5 text-xs font-medium text-[#9EA5A8]">
+            Sample applicant profiles
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             {PRESET_APPLICATIONS.map((preset) => {
               const plain = PRESET_PLAIN_NAMES[preset.name] ?? {
                 title: preset.name,
@@ -323,9 +330,7 @@ export function UnderwritingWorkbench() {
                 <motion.button
                   key={preset.name}
                   type="button"
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 340, damping: 20 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => applyPreset(preset.name, preset.values)}
                   className={`rounded-xl border p-3 text-left transition-colors ${
                     isActive
@@ -338,10 +343,10 @@ export function UnderwritingWorkbench() {
                       : { borderColor: "rgba(237, 231, 220, 0.13)" }
                   }
                 >
-                  <div className="text-xs font-bold text-[#EDE7DC]">
+                  <div className="text-xs font-semibold text-[#EDE7DC]">
                     {plain.title}
                   </div>
-                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#9EA5A8]">
+                  <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#9EA5A8]">
                     {plain.subtitle}
                   </div>
                 </motion.button>
@@ -353,8 +358,8 @@ export function UnderwritingWorkbench() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Group 1: Income & Loan */}
           <div>
-            <h3 className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#2E6B72]">
-              1. Income &amp; Loan Amount
+            <h3 className="mb-3 text-xs font-medium text-[#EDE7DC]">
+              Income &amp; loan amount
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
@@ -433,8 +438,8 @@ export function UnderwritingWorkbench() {
 
           {/* Group 2: Applicant Profile */}
           <div>
-            <h3 className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#2E6B72]">
-              2. Applicant Background
+            <h3 className="mb-3 text-xs font-medium text-[#EDE7DC]">
+              Applicant background
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
@@ -523,8 +528,8 @@ export function UnderwritingWorkbench() {
             style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]">
-                3. External Credit Bureau Scores (0 = Risky, 1 = Strong)
+              <span className="text-xs font-medium text-[#EDE7DC]">
+                External credit bureau scores (0 to 1)
               </span>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -614,15 +619,15 @@ export function UnderwritingWorkbench() {
           {/* Group 4: LGD Selector */}
           <div>
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]">
-                4. Expected Loss if Borrower Defaults (Hypothetical LGD)
+              <span className="text-xs font-medium text-[#EDE7DC]">
+                Expected loss if borrower defaults (hypothetical LGD)
               </span>
-              <span className="text-xs text-[#9EA5A8]">
-                Limit: {(activeLgdMeta.cutoffPd * 100).toFixed(1)}% PD ·{" "}
+              <span className="font-mono text-xs tabular-nums text-[#9EA5A8]">
+                Limit {(activeLgdMeta.cutoffPd * 100).toFixed(1)}% PD ·{" "}
                 {activeLgdMeta.approvalRatePct.toFixed(1)}% approved
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {LGD_OPTIONS.map((opt) => {
                 const selected = form.lgd === opt.value;
                 const plainLgd = LGD_PLAIN_LABELS[opt.value] ?? {
@@ -633,13 +638,11 @@ export function UnderwritingWorkbench() {
                   <motion.button
                     key={opt.value}
                     type="button"
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={{ type: "spring", stiffness: 340, damping: 20 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => handleLgdSelect(opt.value)}
                     className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                       selected
-                        ? "border-[#E8913C] bg-[#E8913C]/15 text-[#EDE7DC]"
+                        ? "border-[#E8913C] bg-[#E8913C]/10 text-[#EDE7DC]"
                         : "bg-[#0A0C0E]/70 text-[#9EA5A8] hover:bg-white/[0.03] hover:text-[#EDE7DC]"
                     }`}
                     style={
@@ -649,20 +652,18 @@ export function UnderwritingWorkbench() {
                     }
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-[#EDE7DC]">
+                      <span className="text-sm font-semibold text-[#EDE7DC]">
                         {plainLgd.title}
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          selected
-                            ? "bg-[#E8913C] text-[#0A0C0E]"
-                            : "bg-white/[0.07] text-[#9EA5A8]"
+                        className={`font-mono text-[11px] tabular-nums ${
+                          selected ? "text-[#E8913C]" : "text-[#9EA5A8]"
                         }`}
                       >
                         LGD {opt.value.toFixed(2)}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-[#9EA5A8]">
+                    <div className="mt-0.5 text-[11px] tabular-nums text-[#9EA5A8]">
                       {plainLgd.desc} · Cutoff {(opt.cutoffPd * 100).toFixed(1)}%
                     </div>
                   </motion.button>
@@ -676,30 +677,30 @@ export function UnderwritingWorkbench() {
             className="flex flex-wrap items-center justify-between gap-4 border-t pt-4"
             style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
           >
-            <div className="flex flex-wrap gap-2 text-xs text-[#9EA5A8]">
+            <div className="flex flex-wrap gap-2 text-xs tabular-nums text-[#9EA5A8]">
               <span
-                className="rounded-full border bg-[#0A0C0E] px-3 py-1"
+                className="rounded-lg border bg-[#0A0C0E] px-2.5 py-1"
                 style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
               >
-                Loan / Asset:{" "}
+                Loan / Asset{" "}
                 <strong className="text-[#EDE7DC]">
                   {creditGoodsRatio.toFixed(2)}x
                 </strong>
               </span>
               <span
-                className="rounded-full border bg-[#0A0C0E] px-3 py-1"
+                className="rounded-lg border bg-[#0A0C0E] px-2.5 py-1"
                 style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
               >
-                Span:{" "}
+                Span{" "}
                 <strong className="text-[#EDE7DC]">
                   {creditTerm.toFixed(1)} yrs
                 </strong>
               </span>
               <span
-                className="rounded-full border bg-[#0A0C0E] px-3 py-1"
+                className="rounded-lg border bg-[#0A0C0E] px-2.5 py-1"
                 style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
               >
-                Payment / Income:{" "}
+                Payment / Income{" "}
                 <strong className="text-[#EDE7DC]">
                   {(annuityIncomeRatio * 100).toFixed(1)}%
                 </strong>
@@ -709,19 +710,17 @@ export function UnderwritingWorkbench() {
             <motion.button
               type="submit"
               disabled={loading}
-              whileHover={{ scale: 1.03, y: -1 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 350, damping: 20 }}
-              className="inline-flex items-center gap-2 rounded-full bg-[#EDE7DC] px-6 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0A0C0E] transition-colors hover:bg-[#E8913C] disabled:opacity-60"
+              whileTap={{ scale: 0.98 }}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#EDE7DC] px-5 py-2.5 text-xs font-semibold text-[#0A0C0E] transition-colors hover:bg-[#E8913C] disabled:opacity-60"
             >
               {loading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Calculating...
+                  <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
+                  Calculating
                 </>
               ) : (
                 <>
-                  <Activity className="h-4 w-4" />
+                  <Activity className="h-4 w-4" strokeWidth={1.5} />
                   Check Risk &amp; Decision
                 </>
               )}
@@ -821,12 +820,12 @@ export function UnderwritingWorkbench() {
                       style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
                     >
                       <div>
-                        <div className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]">
-                          Estimated Chance of Default
+                        <div className="text-xs font-medium text-[#9EA5A8]">
+                          Estimated chance of default
                         </div>
                         <div
                           style={{ fontFamily: "var(--font-syne), sans-serif" }}
-                          className="mt-1 text-4xl font-extrabold tracking-tight text-[#EDE7DC]"
+                          className="mt-1 text-4xl font-bold tracking-tight text-[#EDE7DC]"
                         >
                           <CountUpNumber
                             value={result.calibrated_pd * 100}
@@ -835,8 +834,8 @@ export function UnderwritingWorkbench() {
                             duration={0.9}
                           />
                         </div>
-                        <div className="text-xs text-[#9EA5A8]">
-                          Calibrated PD:{" "}
+                        <div className="font-mono text-xs tabular-nums text-[#9EA5A8]">
+                          Calibrated PD{" "}
                           <CountUpNumber
                             value={result.calibrated_pd}
                             decimals={4}
@@ -914,8 +913,8 @@ export function UnderwritingWorkbench() {
                 style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
               >
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#EDE7DC]">
-                    What Drove This Decision?
+                  <h3 className="text-xs font-medium text-[#EDE7DC]">
+                    Top decision drivers
                   </h3>
                   <span className="text-[11px] text-[#9EA5A8]">
                     Top 5 model factors

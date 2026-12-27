@@ -18,7 +18,7 @@ export function DisclaimerBanner() {
             >
               Scope &amp; Methodology Disclaimers
             </h2>
-            <span className="rounded-full border border-[#E8913C]/30 bg-[#E8913C]/10 px-3 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#E8913C]">
+            <span className="font-mono text-xs text-[#E8913C]">
               Methodology Demo
             </span>
           </div>
