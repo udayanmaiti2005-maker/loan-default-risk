@@ -131,38 +131,39 @@ Raw dollar amounts alone rarely tell the full credit story—a `$500,000` loan m
 
 ### 6.1 Models Compared
 
-1. **Dummy Classifier (Prior Baseline):** Always predicts the training base default rate ($\approx 0.0807$). Establishes the floor for all metrics.
-2. **Logistic Regression (Interpretable Scorecard Benchmark):** Models the log-odds of default as a linear combination of features:
+**1. Dummy Classifier (Prior Baseline):** Always predicts the training base default rate ($\approx 0.0807$). Establishes the floor for all metrics.
 
-   ```math
-   \text{logit}(p) = \ln\left(\frac{p}{1-p}\right) = \beta_0 + \sum_{j=1}^{k} \beta_j x_j, \quad p = \sigma(z) = \frac{1}{1 + e^{-z}}
-   ```
+**2. Logistic Regression (Interpretable Scorecard Benchmark):** Models the log-odds of default as a linear combination of features:
 
-3. **LightGBM (Gradient Boosted Decision Trees):** Builds an ensemble of decision trees sequentially, where each tree minimizes the residual log-loss error of the previous ensemble.
+$$
+\text{logit}(p) = \ln\left(\frac{p}{1-p}\right) = \beta_0 + \sum_{j=1}^{k} \beta_j x_j, \quad p = \sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+**3. LightGBM (Gradient Boosted Decision Trees):** Builds an ensemble of decision trees sequentially, where each tree minimizes the residual log-loss error of the previous ensemble.
 
 ### 6.2 Evaluation Metrics
 
 Because the target is imbalanced, I evaluate models on five complementary metrics:
 
-* **ROC-AUC:** Probability that a randomly chosen defaulter receives a higher risk score than a randomly chosen non-defaulter (`0.5` = random, `1.0` = perfect).
-* **Gini Coefficient:** Standard banking summary of ranking power derived directly from ROC-AUC:
+- **ROC-AUC:** Probability that a randomly chosen defaulter receives a higher risk score than a randomly chosen non-defaulter (`0.5` = random, `1.0` = perfect).
+- **Gini Coefficient:** Standard banking summary of ranking power derived directly from ROC-AUC:
 
-  ```math
-  \text{Gini} = 2 \times \text{ROC-AUC} - 1
-  ```
+$$
+\text{Gini} = 2 \times \text{ROC-AUC} - 1
+$$
 
-* **PR-AUC (Average Precision):** Area under the Precision–Recall curve, far more sensitive to false positives under an `8%` default rate.
-* **KS Statistic (Kolmogorov–Smirnov):** Maximum vertical separation between the cumulative distribution functions (CDFs) of defaulters ($F_1$) and non-defaulters ($F_0$):
+- **PR-AUC (Average Precision):** Area under the Precision–Recall curve, far more sensitive to false positives under an `8%` default rate.
+- **KS Statistic (Kolmogorov–Smirnov):** Maximum vertical separation between the cumulative distribution functions (CDFs) of defaulters ($F_1$) and non-defaulters ($F_0$):
 
-  ```math
-  \text{KS} = \max_{t} \left| F_1(t) - F_0(t) \right|
-  ```
+$$
+\text{KS} = \max_{t} \left| F_1(t) - F_0(t) \right|
+$$
 
-* **Brier Score:** Mean squared error between predicted probabilities $\hat{p}_i$ and actual binary outcomes $y_i \in \lbrace 0, 1 \rbrace$ (lower is better):
+- **Brier Score:** Mean squared error between predicted probabilities $\hat{p}_i$ and actual binary outcomes $y_i \in \lbrace 0, 1 \rbrace$ (lower is better):
 
-  ```math
-  \text{Brier} = \frac{1}{N} \sum_{i=1}^{N} (\hat{p}_i - y_i)^2
-  ```
+$$
+\text{Brier} = \frac{1}{N} \sum_{i=1}^{N} (\hat{p}_i - y_i)^2
+$$
 
 ### 6.3 Why Probability Calibration Was Essential
 
