@@ -100,4 +100,14 @@
   - **Brier:** `0.0669`
 
 ## 8. Fairness, Deployment & Banking Link
-*Pending Phase 4–5.*
+- **Deployment Architecture (Option A — Streamlit Replaced):**
+  - Replaced the standalone Streamlit prototype with a decoupled **Next.js/React frontend** (`web/`, deployed on Vercel) and a **FastAPI scoring service** (`api/main.py` + compact `models/final_model.joblib`, deployed on Railway via `Dockerfile`).
+  - `api/main.py` exposes `GET /health` and `POST /score` with `CORS_ORIGINS` environment configuration to restrict cross-origin requests to the live Vercel URL.
+  - When `NEXT_PUBLIC_SCORING_API_URL` is unset, `web/` runs with an explicitly labeled **Offline Demo Fallback** so UI reviewers can still inspect the 3-band decisioning flow.
+- **Fairness, Monitoring & Human Review:**
+  - `CODE_GENDER` ablation showed minimal ranking impact (`0.7644` with vs. `0.7634` without on 5-fold OOF), supporting exclusion or strict governance in regulated underwriting.
+  - Production operation requires periodic PSI/CSI drift monitoring, Platt probability recalibration when portfolio base rates shift, and human-in-the-loop underwriting for the `Manual Review` band (`6.94%` OOF).
+- **Scope & Honesty Caveats:**
+  - **Not Indian lending data:** Home Credit operates in several countries, not India; conclusions illustrate methodology, not Indian lending policy.
+  - **Hypothetical LGD & margin:** LGD (`0.40 / 0.60 / 0.80`) and margin assumptions are illustrative placeholders; no real-world rupee savings are claimed.
+  - **Deferred Banking Analytics Platform link:** Integration with the separate Banking Analytics Platform (`loan_risk_scores` / Power BI) remains a deferred design extension only; datasets are never mixed.

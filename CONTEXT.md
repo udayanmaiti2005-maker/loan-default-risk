@@ -20,12 +20,12 @@
 
 ## Live Status (Antigravity-managed)
 - Current Phase: Phase 5 (App, Banking Link & Ship)
-- Current Step: Step 1 (Compact joblib Pipeline & Streamlit App)
-- Last Completed Step: Phase 4 complete (LGD sensitivity, 3-band OOF share, SHAP, CODE_GENDER ablation, one-shot test eval)
+- Current Step: Step 2 (Vercel Web App + Railway FastAPI Deployment Prep)
+- Last Completed Step: Fixed `.gitignore` `data/` collision for `web/src/data/model_meta.json`, added env-configurable CORS in `api/main.py`, verified `web/` build, and synced docs
 - Test Set Status: Evaluated once on Day 8 lock
 - Key Metrics Snapshot: Held-out Test (20%): ROC-AUC 0.7697, Gini 0.5394, PR-AUC 0.2633, KS 0.3995, Brier 0.0669
 - Open Blockers: none
-- Evening Note: Phase 4 complete and one-shot test evaluation logged. Ready for Phase 5 (app, banking link & ship).
+- Evening Note: Ready to commit and push to `main` for Vercel (`web/`) and Railway (`api/main.py`) deployment.
 
 ## Change Log
 | Date | Phase / Step | Summary | Source |
@@ -36,3 +36,4 @@
 | 2026-12-19 | Phase 2 / Complete | Locked 80/20 split, `src/preprocessing.py`, and 5-fold OOF baselines (Dummy ROC-AUC `0.5000`; balanced LogReg ROC-AUC `0.7454`, Gini `0.4908`, PR-AUC `0.2180`, KS `0.3656`, Brier `0.2036`); updated `reports/summary.md` & `NOTES_DRAFT.md`. | User confirmation |
 | 2026-12-19 | Phase 3 / Core Complete | Completed 5-fold OOF LightGBM & calibration (raw ROC-AUC `0.7636`, Platt `0.7623` / Brier `0.0677`, Isotonic `0.7620` / Brier `0.0676`); selected Platt/Sigmoid; updated `reports/summary.md` & `NOTES_DRAFT.md`. | User confirmation & `05_lgb_calibration.png` |
 | 2026-12-23 | Phase 4 / Complete | Completed LGD sensitivity (0.40/0.60/0.80), 3-band OOF split (87.90% / 6.94% / 5.16%), SHAP summary/reason codes, `CODE_GENDER` ablation (`0.7644` vs `0.7634`), and one-shot held-out test eval (ROC-AUC `0.7697`, Gini `0.5394`, PR-AUC `0.2633`, KS `0.3995`, Brier `0.0669`). | `04_business_shap.ipynb` & user confirmation |
+| 2026-12-27 | Phase 5 / Deployment Prep | Fixed `.gitignore` `/data/` scoping so `web/src/data/model_meta.json` is tracked, added `CORS_ORIGINS` env config to `api/main.py`, verified `web/` Next.js build, and documented Option A (Railway FastAPI + Vercel Next.js, replacing Streamlit). | Local `next build` & `git check-ignore` |

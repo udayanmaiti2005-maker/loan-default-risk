@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -15,10 +16,16 @@ ROOT = Path(__file__).resolve().parent.parent
 ARTIFACT_PATH = ROOT / "models" / "final_model.joblib"
 META_PATH = ROOT / "reports" / "model_meta.json"
 
+_raw_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:3000,https://your-vercel-app.vercel.app",
+)
+_cors_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+
 app = FastAPI(title="Loan Default Risk Scoring API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

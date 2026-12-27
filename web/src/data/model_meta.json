@@ -1,0 +1,52 @@
+{
+  "dataset": "Home Credit Default Risk (application_train.csv)",
+  "caveats": {
+    "not_india_data": true,
+    "hypothetical_lgd_margin": true,
+    "no_rupee_savings_claimed": true,
+    "banking_analytics_link": "deferred"
+  },
+  "verified_holdout_test_20pct": {
+    "roc_auc": 0.7697,
+    "gini": 0.5394,
+    "pr_auc": 0.2633,
+    "ks": 0.3995,
+    "brier": 0.0669
+  },
+  "lgd_sensitivity_oof": [
+    {
+      "lgd": 0.4,
+      "cutoff_pd": 0.23,
+      "approval_rate_pct": 93.92,
+      "bad_rate_pct": 6.52
+    },
+    {
+      "lgd": 0.6,
+      "cutoff_pd": 0.165,
+      "approval_rate_pct": 87.9,
+      "bad_rate_pct": 5.64
+    },
+    {
+      "lgd": 0.8,
+      "cutoff_pd": 0.13,
+      "approval_rate_pct": 82.22,
+      "bad_rate_pct": 5.0
+    }
+  ],
+  "risk_bands_oof_pct": {
+    "approve": 87.9,
+    "manual_review": 6.94,
+    "reject": 5.16,
+    "review_band_hi": 0.245
+  },
+  "top_shap_features": [
+    "EXT_SOURCE_MEAN",
+    "CREDIT_TERM",
+    "EXT_SOURCE_3",
+    "CREDIT_GOODS_RATIO",
+    "CODE_GENDER",
+    "ORGANIZATION_TYPE",
+    "OWN_CAR_AGE",
+    "EXT_SOURCE_1"
+  ]
+}
