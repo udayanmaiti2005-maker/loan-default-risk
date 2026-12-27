@@ -2,6 +2,7 @@ data/
 *.csv
 *.parquet
 models/*.joblib
+!models/final_model.joblib
 __pycache__/
 .ipynb_checkpoints/
 .env
