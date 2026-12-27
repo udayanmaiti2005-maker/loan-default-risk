@@ -18,7 +18,7 @@ META_PATH = ROOT / "reports" / "model_meta.json"
 
 _raw_origins = os.getenv(
     "CORS_ORIGINS",
-    "http://localhost:3000,https://your-vercel-app.vercel.app",
+    "https://loan-default-risk-xi.vercel.app,http://localhost:3000",
 )
 _cors_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
