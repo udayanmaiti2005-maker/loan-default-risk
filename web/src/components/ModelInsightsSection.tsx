@@ -74,50 +74,37 @@ export function ScorecardView() {
   const bands = modelMeta.risk_bands_oof_pct;
 
   const plainMetrics = [
-    {
-      label: "Ranking Score",
-      sub: "ROC-AUC",
-      value: metrics.roc_auc.toFixed(4),
-    },
-    {
-      label: "Risk Separation",
-      sub: "Gini Index",
-      value: metrics.gini.toFixed(4),
-    },
-    {
-      label: "Default Precision",
-      sub: "PR-AUC",
-      value: metrics.pr_auc.toFixed(4),
-    },
-    {
-      label: "Max Class Gap",
-      sub: "KS Statistic",
-      value: metrics.ks.toFixed(4),
-    },
+    { label: "Ranking Score", sub: "ROC-AUC", value: metrics.roc_auc },
+    { label: "Risk Separation", sub: "Gini Index", value: metrics.gini },
+    { label: "Default Precision", sub: "PR-AUC", value: metrics.pr_auc },
+    { label: "Max Class Gap", sub: "KS Statistic", value: metrics.ks },
     {
       label: "Probability Error",
       sub: "Brier Score (lower is better)",
-      value: metrics.brier.toFixed(4),
+      value: metrics.brier,
     },
   ];
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="groww-card p-5 lg:col-span-5 sm:p-6">
-        <div className="mb-3 flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e6f7f2] text-[#00b386]">
-            <CheckCircle2 className="h-4 w-4" />
+      <div className="editorial-card p-5 lg:col-span-5 sm:p-6">
+        <div className="mb-3 flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2E6B72]/50 bg-[#2E6B72]/20 text-[#EDE7DC]">
+            <CheckCircle2 className="h-4 w-4 text-[#E8913C]" />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            <h2
+              style={{ fontFamily: "var(--font-syne), sans-serif" }}
+              className="text-lg font-bold tracking-[-0.02em] text-[#EDE7DC]"
+            >
               Model Accuracy Scorecard
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#9EA5A8]">
               Tested once on 20% unseen applications
             </p>
           </div>
         </div>
-        <p className="mb-4 text-xs leading-relaxed text-slate-500">
+        <p className="mb-4 text-xs leading-relaxed text-[#9EA5A8]">
           Because only ~8.07% of loans default, plain accuracy is misleading. We
           measure ranking power and probability calibration instead.
         </p>
@@ -128,35 +115,38 @@ export function ScorecardView() {
               key={m.label}
               whileHover={{ scale: 1.02, y: -2 }}
               transition={{ type: "spring", stiffness: 320, damping: 20 }}
-              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 hover:border-[#00b386]/50 hover:bg-white"
+              className="rounded-xl border bg-[#0A0C0E]/70 p-3.5"
+              style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
             >
-              <div className="text-xs font-semibold text-slate-700">
+              <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#9EA5A8]">
                 {m.label}
               </div>
-              <div className="mt-1 text-2xl font-extrabold text-slate-900">
-                <CountUpNumber
-                  value={Number(m.value)}
-                  decimals={4}
-                  duration={0.85}
-                />
+              <div
+                style={{ fontFamily: "var(--font-syne), sans-serif" }}
+                className="mt-1 text-2xl font-extrabold text-[#EDE7DC]"
+              >
+                <CountUpNumber value={m.value} decimals={4} duration={0.85} />
               </div>
-              <div className="text-[11px] text-slate-400">{m.sub}</div>
+              <div className="text-[11px] text-[#9EA5A8]/70">{m.sub}</div>
             </motion.div>
           ))}
         </div>
 
-        <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-          <div className="mb-2 text-xs font-semibold text-slate-800">
+        <div
+          className="mt-4 rounded-xl border bg-[#0A0C0E]/70 p-3.5"
+          style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+        >
+          <div className="mb-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#9EA5A8]">
             Typical Decision Split (Standard 60% Loss Scenario)
           </div>
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="rounded-lg bg-[#e6f7f2] p-2.5 text-[#007a5a]">
-              <div className="text-base font-extrabold">
+            <div className="rounded-lg border border-[#2E6B72]/50 bg-[#2E6B72]/20 p-2.5 text-[#EDE7DC]">
+              <div className="text-base font-extrabold text-[#EDE7DC]">
                 <CountUpNumber value={bands.approve} decimals={1} suffix="%" />
               </div>
-              <div className="text-[11px] font-medium">Approved</div>
+              <div className="text-[11px] text-[#9EA5A8]">Approved</div>
             </div>
-            <div className="rounded-lg bg-amber-100/80 p-2.5 text-amber-900">
+            <div className="rounded-lg border border-[#E8913C]/40 bg-[#E8913C]/15 p-2.5 text-[#E8913C]">
               <div className="text-base font-extrabold">
                 <CountUpNumber
                   value={bands.manual_review}
@@ -164,29 +154,32 @@ export function ScorecardView() {
                   suffix="%"
                 />
               </div>
-              <div className="text-[11px] font-medium">Manual Review</div>
+              <div className="text-[11px]">Manual Review</div>
             </div>
-            <div className="rounded-lg bg-rose-100/80 p-2.5 text-rose-900">
+            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-2.5 text-rose-300">
               <div className="text-base font-extrabold">
                 <CountUpNumber value={bands.reject} decimals={2} suffix="%" />
               </div>
-              <div className="text-[11px] font-medium">Declined</div>
+              <div className="text-[11px]">Declined</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* LGD Sensitivity Table & Top Global Factors */}
-      <div className="groww-card p-5 lg:col-span-7 sm:p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+      <div className="editorial-card p-5 lg:col-span-7 sm:p-6">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8913C]/40 bg-[#E8913C]/10 text-[#E8913C]">
             <Layers className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            <h2
+              style={{ fontFamily: "var(--font-syne), sans-serif" }}
+              className="text-lg font-bold tracking-[-0.02em] text-[#EDE7DC]"
+            >
               How Loss Assumptions Affect Approvals
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#9EA5A8]">
               Stricter loss assumptions lower the approval limit and reduce bad
               loans
             </p>
@@ -196,26 +189,32 @@ export function ScorecardView() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr
+                className="border-b text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]"
+                style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+              >
                 <th className="py-2.5 pr-4">Expected Loss (LGD)</th>
                 <th className="py-2.5 pr-4">Max Default Risk Allowed</th>
                 <th className="py-2.5 pr-4">Applications Approved</th>
                 <th className="py-2.5">Default Rate Among Approved</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody
+              className="divide-y"
+              style={{ borderColor: "rgba(237, 231, 220, 0.08)" }}
+            >
               {modelMeta.lgd_sensitivity_oof.map((row) => (
                 <tr
                   key={row.lgd}
-                  className="text-slate-800 transition hover:bg-slate-50/80"
+                  className="text-[#EDE7DC] transition hover:bg-white/[0.02]"
                 >
                   <td className="py-3 pr-4 font-bold">
                     {Math.round(row.lgd * 100)}% Loss{" "}
-                    <span className="text-xs font-normal text-slate-400">
+                    <span className="text-xs font-normal text-[#9EA5A8]">
                       ({row.lgd.toFixed(2)})
                     </span>
                   </td>
-                  <td className="py-3 pr-4 font-semibold text-[#008f6b]">
+                  <td className="py-3 pr-4 font-semibold text-[#E8913C]">
                     {(row.cutoff_pd * 100).toFixed(1)}%
                   </td>
                   <td className="py-3 pr-4">
@@ -228,8 +227,11 @@ export function ScorecardView() {
           </table>
         </div>
 
-        <div className="mt-6 border-t border-slate-100 pt-4">
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div
+          className="mt-6 border-t pt-4"
+          style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+        >
+          <h3 className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]">
             Top Factors the Model Uses Most
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -238,9 +240,10 @@ export function ScorecardView() {
                 key={feat}
                 whileHover={{ scale: 1.04, y: -1 }}
                 transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                className="inline-flex cursor-default items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-[#00b386]/50 hover:bg-[#e6f7f2]/40"
+                className="inline-flex cursor-default items-center gap-1.5 rounded-full border bg-[#0A0C0E]/70 px-3.5 py-1.5 text-xs font-medium text-[#EDE7DC] hover:border-[#E8913C]/60"
+                style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
               >
-                <span className="text-[11px] font-bold text-[#00b386]">
+                <span className="text-[11px] font-bold text-[#E8913C]">
                   #{idx + 1}
                 </span>
                 {TOP_SHAP_PLAIN[feat] ?? feat}
@@ -259,17 +262,20 @@ export function ChartsView() {
     FIGURES.find((f) => f.file === selectedFigure) ?? FIGURES[0];
 
   return (
-    <div className="groww-card p-5 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e6f7f2] text-[#00b386]">
+    <div className="editorial-card p-5 sm:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2E6B72]/50 bg-[#2E6B72]/20 text-[#E8913C]">
             <BarChart3 className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            <h2
+              style={{ fontFamily: "var(--font-syne), sans-serif" }}
+              className="text-lg font-bold tracking-[-0.02em] text-[#EDE7DC]"
+            >
               Explore Model Charts &amp; Diagnostics
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#9EA5A8]">
               Select any diagnostic chart below to inspect how the model behaves
             </p>
           </div>
@@ -290,17 +296,22 @@ export function ChartsView() {
                 onClick={() => setSelectedFigure(fig.file)}
                 className={`rounded-xl border p-3.5 text-left transition-colors ${
                   active
-                    ? "border-[#00b386] bg-[#e6f7f2] text-slate-900 shadow-2xs"
-                    : "border-slate-200 bg-slate-50/60 text-slate-800 hover:border-slate-300 hover:bg-white"
+                    ? "border-[#E8913C] bg-[#E8913C]/10 text-[#EDE7DC]"
+                    : "bg-[#0A0C0E]/60 text-[#9EA5A8] hover:bg-white/[0.03] hover:text-[#EDE7DC]"
                 }`}
+                style={
+                  active
+                    ? undefined
+                    : { borderColor: "rgba(237, 231, 220, 0.13)" }
+                }
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold">{fig.title}</span>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                       active
-                        ? "bg-[#00b386] text-white"
-                        : "bg-slate-200/80 text-slate-600"
+                        ? "bg-[#E8913C] text-[#0A0C0E]"
+                        : "bg-white/[0.06] text-[#9EA5A8]"
                     }`}
                   >
                     {fig.category}
@@ -311,7 +322,10 @@ export function ChartsView() {
           })}
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-8">
+        <div
+          className="rounded-xl border bg-[#0A0C0E]/70 p-4 lg:col-span-8"
+          style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={activeFigure.file}
@@ -321,17 +335,23 @@ export function ChartsView() {
               transition={{ duration: 0.2 }}
             >
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3
+                  style={{ fontFamily: "var(--font-syne), sans-serif" }}
+                  className="text-base font-bold text-[#EDE7DC]"
+                >
                   {activeFigure.title}
                 </h3>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-500 shadow-2xs">
+                <span className="rounded-full border border-[#2E6B72]/50 bg-[#2E6B72]/20 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#EDE7DC]">
                   {activeFigure.category}
                 </span>
               </div>
-              <p className="mb-3 text-xs leading-relaxed text-slate-600">
+              <p className="mb-3 text-xs leading-relaxed text-[#9EA5A8]">
                 {activeFigure.caption}
               </p>
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2">
+              <div
+                className="overflow-hidden rounded-xl border bg-white p-2"
+                style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+              >
                 <img
                   src={`/figures/${activeFigure.file}`}
                   alt={activeFigure.title}

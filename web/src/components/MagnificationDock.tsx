@@ -84,6 +84,9 @@ function DockItem({
       style={{
         width: size,
         height: size,
+        borderColor: active
+          ? "#E8913C"
+          : "rgba(237, 231, 220, 0.16)",
       }}
       whileTap={{ scale: 0.92 }}
       onHoverStart={() => isHovered.set(1)}
@@ -97,10 +100,10 @@ function DockItem({
           onClick?.();
         }
       }}
-      className={`relative inline-flex cursor-pointer items-center justify-center rounded-full border shadow-md transition-colors ${
+      className={`relative inline-flex cursor-pointer items-center justify-center rounded-full border shadow-lg transition-colors ${
         active
-          ? "border-[#00b386] bg-[#e6f7f2] text-[#007a5a]"
-          : "border-slate-200/90 bg-white text-slate-700 hover:border-slate-300"
+          ? "bg-[#E8913C]/15 text-[#E8913C]"
+          : "bg-[#101317] text-[#EDE7DC] hover:bg-white/[0.06]"
       } ${className}`}
       tabIndex={0}
       role="button"
@@ -118,7 +121,7 @@ function DockItem({
       {active && (
         <span
           aria-hidden="true"
-          className="absolute -bottom-1.5 h-1 w-1.5 rounded-full bg-[#00b386]"
+          className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-[#E8913C]"
         />
       )}
     </motion.div>
@@ -150,9 +153,12 @@ function DockLabel({ children, className = "", isHovered }: DockLabelProps) {
           animate={{ opacity: 1, y: -10 }}
           exit={{ opacity: 0, y: 0 }}
           transition={{ duration: 0.18 }}
-          className={`${className} pointer-events-none absolute -top-9 left-1/2 w-fit whitespace-pre rounded-lg border border-slate-200 bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-md`}
+          className={`${className} pointer-events-none absolute -top-9 left-1/2 w-fit whitespace-pre rounded-lg border bg-[#101317] px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#EDE7DC] shadow-xl`}
           role="tooltip"
-          style={{ x: "-50%" }}
+          style={{
+            x: "-50%",
+            borderColor: "rgba(237, 231, 220, 0.16)",
+          }}
         >
           {children}
         </motion.div>
@@ -209,8 +215,13 @@ export function MagnificationDock({
           isHovered.set(0);
           mouseX.set(Infinity);
         }}
-        className={`${className} pointer-events-auto flex w-fit items-end gap-3 rounded-3xl border border-slate-200/90 bg-white/85 px-4 pb-2 shadow-xl backdrop-blur-md`}
-        style={{ height: panelHeight }}
+        className={`${className} pointer-events-auto flex w-fit items-end gap-3 rounded-3xl border px-4 pb-2 shadow-2xl`}
+        style={{
+          height: panelHeight,
+          borderColor: "rgba(237, 231, 220, 0.15)",
+          backgroundColor: "rgba(16, 19, 23, 0.85)",
+          backdropFilter: "blur(14px)",
+        }}
         role="toolbar"
         aria-label="Application navigation dock"
       >

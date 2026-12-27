@@ -126,8 +126,8 @@ function bandStyles(band: RiskBand) {
   switch (band) {
     case "Approve":
       return {
-        badge: "bg-[#e6f7f2] text-[#007a5a] border-[#99e2ce]",
-        bar: "bg-[#00b386]",
+        badge: "bg-[#2E6B72]/25 text-[#EDE7DC] border-[#2E6B72]",
+        bar: "bg-[#2E6B72]",
         icon: CheckCircle2,
         headline: "Low Default Risk — Recommended to Approve",
         summary:
@@ -135,8 +135,8 @@ function bandStyles(band: RiskBand) {
       };
     case "Manual Review":
       return {
-        badge: "bg-amber-50 text-amber-800 border-amber-200",
-        bar: "bg-amber-500",
+        badge: "bg-[#E8913C]/20 text-[#E8913C] border-[#E8913C]/50",
+        bar: "bg-[#E8913C]",
         icon: HelpCircle,
         headline: "Moderate Risk — Send for Human Review",
         summary:
@@ -144,7 +144,7 @@ function bandStyles(band: RiskBand) {
       };
     case "Reject":
       return {
-        badge: "bg-rose-50 text-rose-800 border-rose-200",
+        badge: "bg-rose-500/15 text-rose-300 border-rose-500/40",
         bar: "bg-rose-500",
         icon: XCircle,
         headline: "High Default Risk — Recommended to Decline",
@@ -277,19 +277,28 @@ export function UnderwritingWorkbench() {
       ? Math.max(...result.top_drivers.map((d) => Math.abs(d.contribution)), 0.01)
       : 1;
 
+  const inputClass =
+    "mt-1.5 w-full rounded-xl border border-[rgba(237,231,220,0.13)] bg-[#0A0C0E] px-3.5 py-2.5 text-sm font-medium text-[#EDE7DC] transition focus:border-[#E8913C] focus:outline-none";
+
   return (
     <section
       id="calculator"
       className="animate-fade-slide-up grid gap-6 lg:grid-cols-12"
     >
       {/* Left: Plain-English Underwriting Form */}
-      <div className="groww-card p-5 lg:col-span-7 sm:p-6">
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="editorial-card p-5 lg:col-span-7 sm:p-6">
+        <div
+          className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b pb-4"
+          style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+        >
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            <h2
+              style={{ fontFamily: "var(--font-syne), sans-serif" }}
+              className="text-xl font-bold tracking-[-0.02em] text-[#EDE7DC]"
+            >
               Loan Application Simulator
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <p className="mt-0.5 text-xs text-[#9EA5A8]">
               Adjust applicant details below or pick a sample profile to test the
               approval decision.
             </p>
@@ -300,7 +309,8 @@ export function UnderwritingWorkbench() {
             whileTap={{ scale: 0.95 }}
             transition={{ type: "spring", stiffness: 350, damping: 20 }}
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#EDE7DC] transition-colors hover:bg-[#EDE7DC] hover:text-[#0A0C0E]"
+            style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -309,8 +319,8 @@ export function UnderwritingWorkbench() {
 
         {/* Presets */}
         <div className="mb-6">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <Sparkles className="h-3.5 w-3.5 text-[#00b386]" />
+          <div className="mb-2.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#E8913C]">
+            <Sparkles className="h-3.5 w-3.5" />
             Try a Sample Applicant Profile
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
@@ -330,14 +340,19 @@ export function UnderwritingWorkbench() {
                   onClick={() => applyPreset(preset.name, preset.values)}
                   className={`rounded-xl border p-3 text-left transition-colors ${
                     isActive
-                      ? "border-[#00b386] bg-[#e6f7f2]/60 shadow-2xs"
-                      : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white"
+                      ? "border-[#E8913C] bg-[#E8913C]/10"
+                      : "bg-[#0A0C0E]/70 hover:bg-white/[0.03]"
                   }`}
+                  style={
+                    isActive
+                      ? undefined
+                      : { borderColor: "rgba(237, 231, 220, 0.13)" }
+                  }
                 >
-                  <div className="text-xs font-bold text-slate-900">
+                  <div className="text-xs font-bold text-[#EDE7DC]">
                     {plain.title}
                   </div>
-                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-500">
+                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#9EA5A8]">
                     {plain.subtitle}
                   </div>
                 </motion.button>
@@ -349,12 +364,12 @@ export function UnderwritingWorkbench() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Group 1: Income & Loan */}
           <div>
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h3 className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#2E6B72]">
               1. Income &amp; Loan Amount
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Annual Household Income
                 </span>
                 <input
@@ -367,12 +382,12 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, AMT_INCOME_TOTAL: Number(e.target.value) });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                  className={inputClass}
                 />
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Requested Loan Amount
                 </span>
                 <input
@@ -385,12 +400,12 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, AMT_CREDIT: Number(e.target.value) });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                  className={inputClass}
                 />
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Annual Loan Repayment (Installment)
                 </span>
                 <input
@@ -403,12 +418,12 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, AMT_ANNUITY: Number(e.target.value) });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                  className={inputClass}
                 />
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Purchase / Asset Price
                 </span>
                 <input
@@ -421,7 +436,7 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, AMT_GOODS_PRICE: Number(e.target.value) });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                  className={inputClass}
                 />
               </label>
             </div>
@@ -429,12 +444,12 @@ export function UnderwritingWorkbench() {
 
           {/* Group 2: Applicant Profile */}
           <div>
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h3 className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#2E6B72]">
               2. Applicant Background
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Applicant Age (Years)
                 </span>
                 <input
@@ -448,12 +463,12 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, AGE_YEARS: Number(e.target.value) });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                  className={inputClass}
                 />
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Years in Current Employment
                 </span>
                 <input
@@ -467,12 +482,12 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, EMPLOYED_YEARS: Number(e.target.value) });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                  className={inputClass}
                 />
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Highest Education Level
                 </span>
                 <select
@@ -481,10 +496,10 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, NAME_EDUCATION_TYPE: e.target.value });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                  className={inputClass}
                 >
                   {EDUCATION_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
+                    <option key={opt} value={opt} className="bg-[#101317]">
                       {opt}
                     </option>
                   ))}
@@ -492,7 +507,7 @@ export function UnderwritingWorkbench() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Primary Income Source
                 </span>
                 <select
@@ -501,10 +516,10 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, NAME_INCOME_TYPE: e.target.value });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                  className={inputClass}
                 >
                   {INCOME_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
+                    <option key={opt} value={opt} className="bg-[#101317]">
                       {opt}
                     </option>
                   ))}
@@ -514,19 +529,22 @@ export function UnderwritingWorkbench() {
           </div>
 
           {/* Group 3: External Credit Bureau Scores */}
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+          <div
+            className="rounded-xl border bg-[#0A0C0E]/60 p-4"
+            style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+          >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]">
                 3. External Credit Bureau Scores (0 = Risky, 1 = Strong)
               </span>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-700">
+                  <span className="text-xs font-medium text-[#9EA5A8]">
                     Credit Score 1
                   </span>
-                  <label className="inline-flex items-center gap-1 text-[11px] text-slate-600">
+                  <label className="inline-flex items-center gap-1 text-[11px] text-[#9EA5A8]">
                     <input
                       type="checkbox"
                       checked={ext1Enabled}
@@ -539,7 +557,7 @@ export function UnderwritingWorkbench() {
                           EXT_SOURCE_1: checked ? form.EXT_SOURCE_1 ?? 0.5 : null,
                         });
                       }}
-                      className="rounded border-slate-300 accent-[#00b386]"
+                      className="rounded border-slate-600 accent-[#E8913C]"
                     />
                     Available
                   </label>
@@ -560,12 +578,12 @@ export function UnderwritingWorkbench() {
                         e.target.value === "" ? null : Number(e.target.value),
                     });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-[#00b386] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[rgba(237,231,220,0.13)] bg-[#101317] px-3 py-2 text-sm font-medium text-[#EDE7DC] disabled:opacity-40 focus:border-[#E8913C] focus:outline-none"
                 />
               </div>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Credit Score 2
                 </span>
                 <input
@@ -579,12 +597,12 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, EXT_SOURCE_2: Number(e.target.value) });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-[#00b386] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[rgba(237,231,220,0.13)] bg-[#101317] px-3 py-2 text-sm font-medium text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
                 />
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#9EA5A8]">
                   Credit Score 3
                 </span>
                 <input
@@ -598,7 +616,7 @@ export function UnderwritingWorkbench() {
                     setActivePreset(null);
                     setForm({ ...form, EXT_SOURCE_3: Number(e.target.value) });
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-[#00b386] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[rgba(237,231,220,0.13)] bg-[#101317] px-3 py-2 text-sm font-medium text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
                 />
               </label>
             </div>
@@ -606,12 +624,12 @@ export function UnderwritingWorkbench() {
 
           {/* Group 4: LGD Selector */}
           <div>
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]">
                 4. Expected Loss if Borrower Defaults (Hypothetical LGD)
               </span>
-              <span className="text-xs text-slate-500">
-                Approval limit: {(activeLgdMeta.cutoffPd * 100).toFixed(1)}% PD ·{" "}
+              <span className="text-xs text-[#9EA5A8]">
+                Limit: {(activeLgdMeta.cutoffPd * 100).toFixed(1)}% PD ·{" "}
                 {activeLgdMeta.approvalRatePct.toFixed(1)}% approved
               </span>
             </div>
@@ -632,23 +650,30 @@ export function UnderwritingWorkbench() {
                     onClick={() => handleLgdSelect(opt.value)}
                     className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                       selected
-                        ? "border-[#00b386] bg-[#e6f7f2] text-slate-900 shadow-2xs"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                        ? "border-[#E8913C] bg-[#E8913C]/15 text-[#EDE7DC]"
+                        : "bg-[#0A0C0E]/70 text-[#9EA5A8] hover:bg-white/[0.03] hover:text-[#EDE7DC]"
                     }`}
+                    style={
+                      selected
+                        ? undefined
+                        : { borderColor: "rgba(237, 231, 220, 0.13)" }
+                    }
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold">{plainLgd.title}</span>
+                      <span className="text-sm font-bold text-[#EDE7DC]">
+                        {plainLgd.title}
+                      </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           selected
-                            ? "bg-[#00b386] text-white"
-                            : "bg-slate-100 text-slate-600"
+                            ? "bg-[#E8913C] text-[#0A0C0E]"
+                            : "bg-white/[0.07] text-[#9EA5A8]"
                         }`}
                       >
                         LGD {opt.value.toFixed(2)}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-500">
+                    <div className="mt-0.5 text-[11px] text-[#9EA5A8]">
                       {plainLgd.desc} · Cutoff {(opt.cutoffPd * 100).toFixed(1)}%
                     </div>
                   </motion.button>
@@ -658,23 +683,35 @@ export function UnderwritingWorkbench() {
           </div>
 
           {/* Derived Ratios & Submit */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
-            <div className="flex flex-wrap gap-3 text-xs text-slate-500">
-              <span className="rounded-lg bg-slate-100 px-2.5 py-1">
+          <div
+            className="flex flex-wrap items-center justify-between gap-4 border-t pt-4"
+            style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+          >
+            <div className="flex flex-wrap gap-2 text-xs text-[#9EA5A8]">
+              <span
+                className="rounded-full border bg-[#0A0C0E] px-3 py-1"
+                style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+              >
                 Loan / Asset:{" "}
-                <strong className="text-slate-800">
+                <strong className="text-[#EDE7DC]">
                   {creditGoodsRatio.toFixed(2)}x
                 </strong>
               </span>
-              <span className="rounded-lg bg-slate-100 px-2.5 py-1">
-                Repayment Span:{" "}
-                <strong className="text-slate-800">
+              <span
+                className="rounded-full border bg-[#0A0C0E] px-3 py-1"
+                style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+              >
+                Span:{" "}
+                <strong className="text-[#EDE7DC]">
                   {creditTerm.toFixed(1)} yrs
                 </strong>
               </span>
-              <span className="rounded-lg bg-slate-100 px-2.5 py-1">
+              <span
+                className="rounded-full border bg-[#0A0C0E] px-3 py-1"
+                style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+              >
                 Payment / Income:{" "}
-                <strong className="text-slate-800">
+                <strong className="text-[#EDE7DC]">
                   {(annuityIncomeRatio * 100).toFixed(1)}%
                 </strong>
               </span>
@@ -686,12 +723,12 @@ export function UnderwritingWorkbench() {
               whileHover={{ scale: 1.03, y: -1 }}
               whileTap={{ scale: 0.97 }}
               transition={{ type: "spring", stiffness: 350, damping: 20 }}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#00b386] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#009973] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[#EDE7DC] px-6 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0A0C0E] transition-colors hover:bg-[#E8913C] disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Calculating Risk...
+                  Calculating...
                 </>
               ) : (
                 <>
@@ -706,23 +743,29 @@ export function UnderwritingWorkbench() {
 
       {/* Right: Decision & Plain-English Drivers */}
       <div className="space-y-4 lg:col-span-5">
-        <div className="groww-card sticky top-20 p-5 sm:p-6">
-          <div className="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="editorial-card sticky top-20 p-5 sm:p-6">
+          <div
+            className="mb-4 flex items-center justify-between gap-2 border-b pb-3"
+            style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+          >
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-slate-900">
+              <h2
+                style={{ fontFamily: "var(--font-syne), sans-serif" }}
+                className="text-lg font-bold tracking-[-0.02em] text-[#EDE7DC]"
+              >
                 Risk Assessment Result
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#9EA5A8]">
                 Calibrated probability of default &amp; top reasons
               </p>
             </div>
             {result?.mode === "live" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#99e2ce] bg-[#e6f7f2] px-2.5 py-1 text-xs font-semibold text-[#007a5a]">
-                <Server className="h-3 w-3" />
-                Live Model API
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2E6B72] bg-[#2E6B72]/25 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#EDE7DC]">
+                <Server className="h-3 w-3 text-[#E8913C]" />
+                Live API
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E8913C]/40 bg-[#E8913C]/10 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#E8913C]">
                 <FlaskConical className="h-3 w-3" />
                 Offline Demo Fallback
               </span>
@@ -731,11 +774,11 @@ export function UnderwritingWorkbench() {
 
           {/* Offline Demo Fallback Notice */}
           {(!configuredApiUrl || result?.mode === "offline_demo") && (
-            <div className="mb-4 rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3 text-xs leading-relaxed text-indigo-950">
+            <div className="mb-4 rounded-xl border border-[#E8913C]/30 bg-[#E8913C]/10 p-3 text-xs leading-relaxed text-[#EDE7DC]">
               <div className="flex items-start gap-2">
-                <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+                <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-[#E8913C]" />
                 <div>
-                  <span className="font-semibold">
+                  <span className="font-semibold text-[#E8913C]">
                     Offline Demo Fallback Active:
                   </span>{" "}
                   {result?.notice ??
@@ -747,9 +790,9 @@ export function UnderwritingWorkbench() {
 
           {/* Live API Error */}
           {apiError && (
-            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+            <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
               <div className="flex items-start gap-2">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
                 <div className="space-y-2">
                   <p>
                     <span className="font-semibold">Live API Error:</span>{" "}
@@ -760,7 +803,7 @@ export function UnderwritingWorkbench() {
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={handleOfflinePreviewFallback}
-                    className="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 transition-colors hover:bg-rose-100"
+                    className="rounded-full border border-rose-400/50 bg-[#0A0C0E] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-rose-200 transition-colors hover:bg-rose-500/20"
                   >
                     Preview with Offline Demo Fallback
                   </motion.button>
@@ -784,12 +827,18 @@ export function UnderwritingWorkbench() {
 
                 return (
                   <>
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+                    <div
+                      className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-[#0A0C0E]/75 p-4"
+                      style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+                    >
                       <div>
-                        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <div className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8]">
                           Estimated Chance of Default
                         </div>
-                        <div className="mt-1 text-4xl font-extrabold tracking-tight text-slate-900">
+                        <div
+                          style={{ fontFamily: "var(--font-syne), sans-serif" }}
+                          className="mt-1 text-4xl font-extrabold tracking-tight text-[#EDE7DC]"
+                        >
                           <CountUpNumber
                             value={result.calibrated_pd * 100}
                             decimals={2}
@@ -797,7 +846,7 @@ export function UnderwritingWorkbench() {
                             duration={0.9}
                           />
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-[#9EA5A8]">
                           Calibrated PD:{" "}
                           <CountUpNumber
                             value={result.calibrated_pd}
@@ -808,48 +857,51 @@ export function UnderwritingWorkbench() {
                       </div>
 
                       <div
-                        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-all ${style.badge}`}
+                        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all ${style.badge}`}
                       >
-                        <BandIcon className="h-5 w-5" />
+                        <BandIcon className="h-4 w-4" />
                         {result.risk_band}
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 px-3.5 py-2.5">
-                      <div className="text-xs font-semibold text-slate-800">
+                    <div
+                      className="rounded-xl border bg-[#0A0C0E]/60 px-3.5 py-2.5"
+                      style={{ borderColor: "rgba(237, 231, 220, 0.08)" }}
+                    >
+                      <div className="text-xs font-semibold text-[#EDE7DC]">
                         {style.headline}
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs text-[#9EA5A8]">
                         {style.summary}
                       </p>
                     </div>
 
                     {/* Risk Meter Gauge */}
                     <div className="space-y-2">
-                      <div className="flex justify-between text-[11px] font-medium text-slate-500">
+                      <div className="flex justify-between text-[11px] font-medium text-[#9EA5A8]">
                         <span>0%</span>
-                        <span className="text-[#007a5a]">
+                        <span className="text-[#EDE7DC]">
                           Approve ≤ {(result.cutoff_pd * 100).toFixed(1)}%
                         </span>
-                        <span className="text-amber-700">
+                        <span className="text-[#E8913C]">
                           Review ≤ {(reviewHi * 100).toFixed(1)}%
                         </span>
-                        <span className="text-rose-700">40%+</span>
+                        <span className="text-rose-400">40%+</span>
                       </div>
-                      <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-[#0A0C0E]">
                         <div
-                          className="absolute inset-y-0 left-0 bg-[#b2ece0]"
+                          className="absolute inset-y-0 left-0 bg-[#2E6B72]/55"
                           style={{ width: `${cutoffPct}%` }}
                         />
                         <div
-                          className="absolute inset-y-0 bg-amber-200"
+                          className="absolute inset-y-0 bg-[#E8913C]/50"
                           style={{
                             left: `${cutoffPct}%`,
                             width: `${Math.max(0, reviewHiPct - cutoffPct)}%`,
                           }}
                         />
                         <div
-                          className="absolute inset-y-0 right-0 bg-rose-200"
+                          className="absolute inset-y-0 right-0 bg-rose-500/35"
                           style={{ left: `${reviewHiPct}%` }}
                         />
                         <div
@@ -857,7 +909,7 @@ export function UnderwritingWorkbench() {
                           style={{ left: `calc(${gaugePct}% - 4px)` }}
                         />
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-[#9EA5A8]">
                         Active setting: {Math.round(result.lgd_scenario * 100)}%
                         loss assumption · Auto-approve limit{" "}
                         {(result.cutoff_pd * 100).toFixed(1)}%
@@ -868,12 +920,15 @@ export function UnderwritingWorkbench() {
               })()}
 
               {/* Top Drivers in Plain English */}
-              <div className="border-t border-slate-100 pt-4">
+              <div
+                className="border-t pt-4"
+                style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+              >
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#EDE7DC]">
                     What Drove This Decision?
                   </h3>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-[#9EA5A8]">
                     Top 5 model factors
                   </span>
                 </div>
@@ -891,16 +946,16 @@ export function UnderwritingWorkbench() {
                       <div key={driver.feature} className="space-y-1">
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <div>
-                            <span className="font-semibold text-slate-800">
+                            <span className="font-semibold text-[#EDE7DC]">
                               {plain.label}
                             </span>
-                            <span className="ml-1.5 text-[11px] text-slate-400">
+                            <span className="ml-1.5 text-[11px] text-[#9EA5A8]">
                               ({plain.hint})
                             </span>
                           </div>
                           <span
                             className={`inline-flex shrink-0 items-center gap-1 font-semibold ${
-                              isPositive ? "text-rose-600" : "text-[#008f6b]"
+                              isPositive ? "text-[#E8913C]" : "text-[#2E6B72]"
                             }`}
                           >
                             {isPositive ? (
@@ -911,10 +966,10 @@ export function UnderwritingWorkbench() {
                             {isPositive ? "Raises risk" : "Lowers risk"}
                           </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#0A0C0E]">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
-                              isPositive ? "bg-rose-400" : "bg-[#00b386]"
+                              isPositive ? "bg-[#E8913C]" : "bg-[#2E6B72]"
                             }`}
                             style={{ width: `${widthPct}%` }}
                           />
@@ -926,8 +981,8 @@ export function UnderwritingWorkbench() {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-slate-500">
-              <ShieldAlert className="mb-2 h-8 w-8 text-slate-400" />
+            <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-[#9EA5A8]">
+              <ShieldAlert className="mb-2 h-8 w-8 text-[#9EA5A8]" />
               Enter applicant details and click Check Risk &amp; Decision.
             </div>
           )}

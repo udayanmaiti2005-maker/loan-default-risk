@@ -16,20 +16,26 @@ import { MagnificationDock, DockItemData } from "@/components/MagnificationDock"
 import { ChartsView, ScorecardView } from "@/components/ModelInsightsSection";
 import { UnderwritingWorkbench } from "@/components/UnderwritingWorkbench";
 
-type ViewTab = "simulator" | "scorecard" | "charts" | "overview" | "disclaimers";
+type ViewTab = "overview" | "simulator" | "scorecard" | "charts" | "disclaimers";
 
 const NAV_TABS: Array<{ id: ViewTab; label: string }> = [
+  { id: "overview", label: "Editorial Story" },
   { id: "simulator", label: "Risk Simulator" },
   { id: "scorecard", label: "Model Scorecard" },
   { id: "charts", label: "Explore Charts" },
-  { id: "overview", label: "Editorial Story" },
   { id: "disclaimers", label: "Scope & Notes" },
 ];
 
 export function WorkspaceShell() {
-  const [activeTab, setActiveTab] = useState<ViewTab>("simulator");
+  const [activeTab, setActiveTab] = useState<ViewTab>("overview");
 
   const dockItems: DockItemData[] = [
+    {
+      icon: <Compass className="h-5 w-5" />,
+      label: "Editorial Story",
+      active: activeTab === "overview",
+      onClick: () => setActiveTab("overview"),
+    },
     {
       icon: <Activity className="h-5 w-5" />,
       label: "Risk Simulator",
@@ -49,12 +55,6 @@ export function WorkspaceShell() {
       onClick: () => setActiveTab("charts"),
     },
     {
-      icon: <Compass className="h-5 w-5" />,
-      label: "Editorial Story",
-      active: activeTab === "overview",
-      onClick: () => setActiveTab("overview"),
-    },
-    {
       icon: <Info className="h-5 w-5" />,
       label: "Scope & Disclaimers",
       active: activeTab === "disclaimers",
@@ -63,45 +63,55 @@ export function WorkspaceShell() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] pb-28">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0A0C0E] pb-28 text-[#EDE7DC]">
+      {/* Fixed/Sticky Dark Glassmorphism Top Navigation (58px, 14px blur) */}
+      <header
+        className="sticky top-0 z-30 h-[58px] border-b"
+        style={{
+          borderColor: "rgba(237, 231, 220, 0.13)",
+          backgroundColor: "rgba(10, 12, 14, 0.78)",
+          backdropFilter: "blur(14px)",
+        }}
+      >
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <motion.button
             type="button"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            onClick={() => setActiveTab("simulator")}
-            className="flex items-center gap-3 text-left"
+            onClick={() => setActiveTab("overview")}
+            className="flex items-center gap-2.5 text-left"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#00b386] text-white shadow-xs">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8913C]/40 bg-[#E8913C]/15 text-[#E8913C]">
+              <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-                Loan Risk Explorer
-              </h1>
-              <p className="text-xs text-slate-500">
-                Simple, transparent loan default risk &amp; approval simulator
-              </p>
+              <span
+                style={{ fontFamily: "var(--font-syne), sans-serif" }}
+                className="text-base font-extrabold tracking-[-0.03em] text-[#EDE7DC] sm:text-lg"
+              >
+                CREDITRISK
+              </span>
+              <span className="ml-2 hidden text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#9EA5A8] lg:inline">
+                UNDERWRITING EXPLORER
+              </span>
             </div>
           </motion.button>
 
-          <nav className="hidden items-center gap-1.5 md:flex">
+          <nav className="hidden items-center gap-1 md:flex">
             {NAV_TABS.map((tab) => {
               const active = activeTab === tab.id;
               return (
                 <motion.button
                   key={tab.id}
                   type="button"
-                  whileHover={{ scale: 1.04, y: -1 }}
-                  whileTap={{ scale: 0.96 }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 350, damping: 22 }}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                     active
-                      ? "bg-[#e6f7f2] text-[#007a5a]"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-[#EDE7DC] text-[#0A0C0E]"
+                      : "text-[#9EA5A8] hover:bg-white/[0.05] hover:text-[#EDE7DC]"
                   }`}
                 >
                   {tab.label}
@@ -110,12 +120,9 @@ export function WorkspaceShell() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="rounded-full border border-[#99e2ce] bg-[#e6f7f2] px-3 py-1 font-semibold text-[#007a5a]">
-              Ranking Score: 0.7697
-            </span>
-            <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-600 sm:inline-flex">
-              87.9% Auto-Approved
+          <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.12em]">
+            <span className="rounded-full border border-[#2E6B72]/50 bg-[#2E6B72]/20 px-3 py-1 text-[#EDE7DC]">
+              AUC 0.7697
             </span>
           </div>
         </div>
@@ -125,19 +132,23 @@ export function WorkspaceShell() {
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         {/* Always-present compact scope notice */}
         {activeTab !== "disclaimers" && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/75 px-4 py-2.5 text-xs text-amber-950">
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-[#101317] px-4 py-2.5 text-xs text-[#9EA5A8]"
+            style={{ borderColor: "rgba(237, 231, 220, 0.13)" }}
+          >
             <span>
-              <strong>Methodology Demo:</strong> Home Credit is{" "}
-              <strong>not Indian lending data</strong>; LGD &amp; margin are
-              hypothetical placeholders; no rupee savings claimed; Banking
-              Analytics link deferred.
+              <strong className="text-[#E8913C]">Methodology Demo:</strong> Home
+              Credit is{" "}
+              <strong className="text-[#EDE7DC]">not Indian lending data</strong>
+              ; LGD &amp; margin are hypothetical placeholders; no rupee savings
+              claimed; Banking Analytics link deferred.
             </span>
             <motion.button
               type="button"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => setActiveTab("disclaimers")}
-              className="font-semibold text-amber-800 underline decoration-amber-400 underline-offset-2 hover:text-amber-950"
+              className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#E8913C] underline decoration-[#E8913C]/40 underline-offset-4 hover:text-[#EDE7DC]"
             >
               Read full notes
             </motion.button>
@@ -145,13 +156,25 @@ export function WorkspaceShell() {
         )}
 
         <AnimatePresence mode="wait">
+          {activeTab === "overview" && (
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              <EditorialShowcase onNavigate={(tab) => setActiveTab(tab)} />
+            </motion.div>
+          )}
+
           {activeTab === "simulator" && (
             <motion.div
               key="simulator"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.25 }}
             >
               <UnderwritingWorkbench />
             </motion.div>
@@ -163,7 +186,7 @@ export function WorkspaceShell() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.25 }}
             >
               <ScorecardView />
             </motion.div>
@@ -175,21 +198,9 @@ export function WorkspaceShell() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.25 }}
             >
               <ChartsView />
-            </motion.div>
-          )}
-
-          {activeTab === "overview" && (
-            <motion.div
-              key="overview"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
-            >
-              <EditorialShowcase onNavigate={(tab) => setActiveTab(tab)} />
             </motion.div>
           )}
 
@@ -199,7 +210,7 @@ export function WorkspaceShell() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.25 }}
             >
               <DisclaimerBanner />
             </motion.div>

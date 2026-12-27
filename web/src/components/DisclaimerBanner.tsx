@@ -4,51 +4,75 @@ export function DisclaimerBanner() {
   return (
     <section
       aria-label="Scope and Methodology Disclaimers"
-      className="animate-fade-slide-up rounded-2xl border border-amber-200/90 bg-amber-50/75 p-4 text-amber-950 shadow-2xs sm:p-5"
+      className="animate-fade-slide-up editorial-card p-6 sm:p-8"
     >
-      <div className="flex items-start gap-3">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-          <AlertTriangle className="h-4 w-4" />
+      <div className="flex items-start gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8913C]/40 bg-[#E8913C]/10 text-[#E8913C]">
+          <AlertTriangle className="h-5 w-5" />
         </div>
-        <div className="space-y-2 text-sm">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-semibold text-amber-950">
-              Before You Explore: Important Scope &amp; Methodology Notes
-            </p>
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
+        <div className="space-y-4 text-sm">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2
+              style={{ fontFamily: "var(--font-syne), sans-serif" }}
+              className="text-xl font-bold tracking-[-0.02em] text-[#EDE7DC]"
+            >
+              Scope &amp; Methodology Disclaimers
+            </h2>
+            <span className="rounded-full border border-[#E8913C]/30 bg-[#E8913C]/10 px-3 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#E8913C]">
               Methodology Demo
             </span>
           </div>
-          <ul className="grid gap-2 text-xs leading-relaxed text-amber-900 sm:grid-cols-2">
-            <li className="flex items-start gap-2">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+          <ul className="grid gap-4 text-xs leading-relaxed text-[#9EA5A8] sm:grid-cols-2">
+            <li
+              className="flex items-start gap-2.5 rounded-lg border bg-[#0A0C0E]/60 p-4"
+              style={{ borderColor: "rgba(237, 231, 220, 0.1)" }}
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E8913C]" />
               <span>
-                <strong>Not Indian lending data:</strong> Home Credit operates in
-                several countries, not India. Results illustrate credit-risk
-                methodology, not Indian lending policy.
+                <strong className="text-[#EDE7DC]">
+                  Not Indian lending data:
+                </strong>{" "}
+                Home Credit operates in several countries, not India. Results
+                illustrate credit-risk methodology, not Indian lending policy.
               </span>
             </li>
-            <li className="flex items-start gap-2">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+            <li
+              className="flex items-start gap-2.5 rounded-lg border bg-[#0A0C0E]/60 p-4"
+              style={{ borderColor: "rgba(237, 231, 220, 0.1)" }}
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2E6B72]" />
               <span>
-                <strong>Hypothetical loss &amp; margin:</strong> Loss-given-default
-                scenarios (40% / 60% / 80%) and profit margins are illustrative
-                placeholders.
+                <strong className="text-[#EDE7DC]">
+                  Hypothetical loss &amp; margin:
+                </strong>{" "}
+                Loss-given-default scenarios (40% / 60% / 80%) and profit
+                margins are illustrative placeholders.
               </span>
             </li>
-            <li className="flex items-start gap-2">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+            <li
+              className="flex items-start gap-2.5 rounded-lg border bg-[#0A0C0E]/60 p-4"
+              style={{ borderColor: "rgba(237, 231, 220, 0.1)" }}
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E8913C]" />
               <span>
-                <strong>No rupee savings claimed:</strong> No real-world rupee
-                or currency savings are claimed from these approval cutoffs.
+                <strong className="text-[#EDE7DC]">
+                  No rupee savings claimed:
+                </strong>{" "}
+                No real-world rupee or currency savings are claimed from these
+                approval cutoffs.
               </span>
             </li>
-            <li className="flex items-start gap-2">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+            <li
+              className="flex items-start gap-2.5 rounded-lg border bg-[#0A0C0E]/60 p-4"
+              style={{ borderColor: "rgba(237, 231, 220, 0.1)" }}
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2E6B72]" />
               <span>
-                <strong>Banking Analytics link deferred:</strong> Integration with
-                the separate Banking Analytics Platform is a deferred design
-                extension only; datasets are never mixed.
+                <strong className="text-[#EDE7DC]">
+                  Banking Analytics link deferred:
+                </strong>{" "}
+                Integration with the separate Banking Analytics Platform is a
+                deferred design extension only; datasets are never mixed.
               </span>
             </li>
           </ul>
