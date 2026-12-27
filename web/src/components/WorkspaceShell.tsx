@@ -6,20 +6,23 @@ import {
   Activity,
   BarChart3,
   CheckCircle2,
+  Compass,
   Info,
   ShieldCheck,
 } from "lucide-react";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
+import { EditorialShowcase } from "@/components/EditorialShowcase";
 import { MagnificationDock, DockItemData } from "@/components/MagnificationDock";
 import { ChartsView, ScorecardView } from "@/components/ModelInsightsSection";
 import { UnderwritingWorkbench } from "@/components/UnderwritingWorkbench";
 
-type ViewTab = "simulator" | "scorecard" | "charts" | "disclaimers";
+type ViewTab = "simulator" | "scorecard" | "charts" | "overview" | "disclaimers";
 
 const NAV_TABS: Array<{ id: ViewTab; label: string }> = [
   { id: "simulator", label: "Risk Simulator" },
   { id: "scorecard", label: "Model Scorecard" },
   { id: "charts", label: "Explore Charts" },
+  { id: "overview", label: "Editorial Story" },
   { id: "disclaimers", label: "Scope & Notes" },
 ];
 
@@ -44,6 +47,12 @@ export function WorkspaceShell() {
       label: "Explore Charts",
       active: activeTab === "charts",
       onClick: () => setActiveTab("charts"),
+    },
+    {
+      icon: <Compass className="h-5 w-5" />,
+      label: "Editorial Story",
+      active: activeTab === "overview",
+      onClick: () => setActiveTab("overview"),
     },
     {
       icon: <Info className="h-5 w-5" />,
@@ -169,6 +178,18 @@ export function WorkspaceShell() {
               transition={{ duration: 0.2 }}
             >
               <ChartsView />
+            </motion.div>
+          )}
+
+          {activeTab === "overview" && (
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <EditorialShowcase onNavigate={(tab) => setActiveTab(tab)} />
             </motion.div>
           )}
 
