@@ -50,7 +50,7 @@ export function DisclaimerBanner() {
               </span>
             </li>
             <li
-              className="flex items-start gap-2.5 rounded-lg border bg-[#0A0C0E]/60 p-4"
+              className="flex items-start gap-2.5 rounded-lg border bg-[#0A0C0E]/60 p-4 sm:col-span-2"
               style={{ borderColor: "rgba(237, 231, 220, 0.1)" }}
             >
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E8913C]" />
@@ -60,19 +60,6 @@ export function DisclaimerBanner() {
                 </strong>{" "}
                 No real-world rupee or currency savings are claimed from these
                 approval cutoffs.
-              </span>
-            </li>
-            <li
-              className="flex items-start gap-2.5 rounded-lg border bg-[#0A0C0E]/60 p-4"
-              style={{ borderColor: "rgba(237, 231, 220, 0.1)" }}
-            >
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2E6B72]" />
-              <span>
-                <strong className="text-[#EDE7DC]">
-                  Banking Analytics link deferred:
-                </strong>{" "}
-                Integration with the separate Banking Analytics Platform is a
-                deferred design extension only; datasets are never mixed.
               </span>
             </li>
           </ul>

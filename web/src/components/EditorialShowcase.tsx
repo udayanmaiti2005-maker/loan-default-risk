@@ -544,7 +544,6 @@ export function EditorialShowcase({ onNavigate }: EditorialShowcaseProps) {
             Home Credit Default Risk · Not Indian lending data · Hypothetical
             LGD/margin placeholders · No rupee savings claimed
           </span>
-          <span>Banking Analytics link deferred</span>
         </div>
 
         {/* Massive 22vw Watermark half-clipped at bottom */}
