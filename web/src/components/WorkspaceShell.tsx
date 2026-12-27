@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
@@ -20,6 +20,29 @@ type ViewTab = "overview" | "simulator" | "scorecard" | "charts" | "disclaimers"
 
 export function WorkspaceShell() {
   const [activeTab, setActiveTab] = useState<ViewTab>("overview");
+  const spotlightRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = spotlightRef.current;
+    if (!el) return;
+
+    const handleMove = (e: PointerEvent) => {
+      el.style.setProperty("--mx", `${e.clientX}px`);
+      el.style.setProperty("--my", `${e.clientY}px`);
+      el.style.opacity = "1";
+    };
+
+    const handleLeave = () => {
+      el.style.opacity = "0";
+    };
+
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    document.addEventListener("mouseleave", handleLeave);
+    return () => {
+      window.removeEventListener("pointermove", handleMove);
+      document.removeEventListener("mouseleave", handleLeave);
+    };
+  }, []);
 
   const dockItems: DockItemData[] = [
     {
@@ -55,8 +78,19 @@ export function WorkspaceShell() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0A0C0E] pb-28 text-[#EDE7DC]">
-      {/* Fixed/Sticky Dark Glassmorphism Top Navigation (58px, 14px blur) */}
+    <div className="relative min-h-screen bg-[#0A0C0E] pb-28 text-[#EDE7DC]">
+      {/* Faint greyish mouse spotlight overlay */}
+      <div
+        ref={spotlightRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-10 opacity-0 transition-opacity duration-300"
+        style={{
+          background:
+            "radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(158, 165, 168, 0.09), rgba(158, 165, 168, 0.03) 42%, transparent 72%)",
+        }}
+      />
+
+      {/* Fixed/Sticky Dark Glassmorphism Top Navigation (56px, 14px blur) */}
       <header
         className="sticky top-0 z-30 h-14 border-b"
         style={{
@@ -87,12 +121,6 @@ export function WorkspaceShell() {
               </span>
             </div>
           </motion.button>
-
-          <div className="absolute right-4 flex items-center gap-2 sm:right-6 lg:right-8">
-            <span className="hidden font-mono text-xs tabular-nums text-[#9EA5A8] sm:inline-flex">
-              AUC 0.7697
-            </span>
-          </div>
         </div>
       </header>
 

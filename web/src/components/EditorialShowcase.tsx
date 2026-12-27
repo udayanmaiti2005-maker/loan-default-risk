@@ -258,11 +258,7 @@ export function EditorialShowcase({ onNavigate }: EditorialShowcaseProps) {
           <motion.div
             style={{ x: rightPanelX }}
             className="pointer-events-none absolute inset-y-0 right-0 z-20 flex w-1/2 items-end justify-end bg-[#0A0C0E] p-8"
-          >
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#E8913C]">
-              ROC-AUC 0.7697 · TEST LOCKED
-            </span>
-          </motion.div>
+          />
         </div>
       </section>
 
