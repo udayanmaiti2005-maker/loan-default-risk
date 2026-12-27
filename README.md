@@ -1,6 +1,6 @@
 # Credit Risk & Loan Default Prediction
 
-[![Live Workbench](https://img.shields.io/badge/Live%20App-Vercel-black?style=for-the-badge&logo=vercel)](https://loan-default-risk-xi.vercel.app/) [![Scoring API](https://img.shields.io/badge/Scoring%20API-Railway-0B0D0E?style=for-the-badge&logo=railway)](https://loan-default-risk-production.up.railway.app/docs) [![Model](https://img.shields.io/badge/Model-LightGBM%20%2B%20Platt%20Calibration-blue?style=for-the-badge)](#6-modeling-calibration--evaluation-math) [![Test ROC-AUC](https://img.shields.io/badge/Test%20ROC--AUC-0.7697-success?style=for-the-badge)](#7-results--verified-scorecard)
+[![Live Workbench](https://badgen.net/badge/Live%20App/Vercel/black)](https://loan-default-risk-xi.vercel.app/) [![Scoring API](https://badgen.net/badge/Scoring%20API/Railway/0B0D0E)](https://loan-default-risk-production.up.railway.app/docs) [![Model](https://badgen.net/badge/Model/LightGBM%20%2B%20Platt%20Calibration/blue)](#6-modeling-calibration--evaluation-math) [![Test ROC-AUC](https://badgen.net/badge/Test%20ROC-AUC/0.7697/green)](#7-results--verified-scorecard)
 
 An end-to-end, leakage-free **Probability of Default (PD)** credit-risk system built on the **Home Credit Default Risk** dataset (`307,511` loan applications, `122` features, `8.07%` default rate). This project takes a raw lending dataset all the way from exploratory data analysis and domain-driven feature engineering to probability calibration, expected-profit decisioning, SHAP explainability, and a live full-stack underwriting web application.
 
