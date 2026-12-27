@@ -11,6 +11,9 @@ import {
   RotateCcw,
   Server,
   ShieldAlert,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
   XCircle,
 } from "lucide-react";
 import {
@@ -28,28 +31,123 @@ import {
   scoreApplication,
 } from "@/lib/scoring";
 
+const DRIVER_PLAIN_LABELS: Record<string, { label: string; hint: string }> = {
+  EXT_SOURCE_MEAN: {
+    label: "Average External Credit Score",
+    hint: "Combined score across credit bureaus",
+  },
+  EXT_SOURCE_1: {
+    label: "External Credit Score 1",
+    hint: "First external bureau rating",
+  },
+  EXT_SOURCE_2: {
+    label: "External Credit Score 2",
+    hint: "Primary external bureau rating",
+  },
+  EXT_SOURCE_3: {
+    label: "External Credit Score 3",
+    hint: "Third external bureau rating",
+  },
+  CREDIT_TERM: {
+    label: "Loan Repayment Duration",
+    hint: "Requested loan divided by annual payment",
+  },
+  CREDIT_GOODS_RATIO: {
+    label: "Loan-to-Asset Price Ratio",
+    hint: "How much is borrowed vs. item price",
+  },
+  ANNUITY_INCOME_RATIO: {
+    label: "Repayment-to-Income Burden",
+    hint: "Share of annual income going to repayment",
+  },
+  AGE_YEARS: {
+    label: "Applicant Age",
+    hint: "Older applicants historically default less",
+  },
+  EMPLOYED_YEARS: {
+    label: "Employment Stability",
+    hint: "Years in current job",
+  },
+  NAME_EDUCATION_TYPE: {
+    label: "Highest Education Level",
+    hint: "Education tier at application",
+  },
+  NAME_INCOME_TYPE: {
+    label: "Primary Income Source",
+    hint: "Employment / income category",
+  },
+  CODE_GENDER: {
+    label: "Applicant Gender",
+    hint: "Excluded in fairness check",
+  },
+  ORGANIZATION_TYPE: {
+    label: "Employer Industry",
+    hint: "Sector of employment",
+  },
+  OWN_CAR_AGE: {
+    label: "Vehicle Age",
+    hint: "Age of owned car, if any",
+  },
+};
+
+const PRESET_PLAIN_NAMES: Record<string, { title: string; subtitle: string }> = {
+  "Prime Applicant": {
+    title: "Strong Profile",
+    subtitle: "High credit scores, steady job, low loan-to-price ratio",
+  },
+  "Borderline Review": {
+    title: "Borderline Profile",
+    subtitle: "Moderate credit scores, higher loan amount",
+  },
+  "High-Risk Decline": {
+    title: "High-Risk Profile",
+    subtitle: "Low credit scores, high debt burden, short tenure",
+  },
+};
+
+const LGD_PLAIN_LABELS: Record<number, { title: string; desc: string }> = {
+  0.4: { title: "40% Loss", desc: "Optimistic recovery" },
+  0.6: { title: "60% Loss", desc: "Standard assumption" },
+  0.8: { title: "80% Loss", desc: "Conservative buffer" },
+};
+
+function getPlainDriver(feature: string): { label: string; hint: string } {
+  return (
+    DRIVER_PLAIN_LABELS[feature] ?? {
+      label: feature.replaceAll("_", " "),
+      hint: "Application-time model factor",
+    }
+  );
+}
+
 function bandStyles(band: RiskBand) {
   switch (band) {
     case "Approve":
       return {
-        badge: "bg-emerald-100 text-emerald-900 border-emerald-300",
-        bar: "bg-emerald-600",
+        badge: "bg-[#e6f7f2] text-[#007a5a] border-[#99e2ce]",
+        bar: "bg-[#00b386]",
         icon: CheckCircle2,
-        summary: "PD is at or below the LGD-optimal approval cutoff.",
+        headline: "Low Default Risk — Recommended to Approve",
+        summary:
+          "The estimated chance of default is safely below the approval limit for your selected loss assumption.",
       };
     case "Manual Review":
       return {
-        badge: "bg-amber-100 text-amber-900 border-amber-300",
+        badge: "bg-amber-50 text-amber-800 border-amber-200",
         bar: "bg-amber-500",
         icon: HelpCircle,
-        summary: "PD falls in the +8 pp manual-review buffer above the cutoff.",
+        headline: "Moderate Risk — Send for Human Review",
+        summary:
+          "This application sits in the +8% review buffer above the auto-approval limit and should be checked by an underwriter.",
       };
     case "Reject":
       return {
-        badge: "bg-rose-100 text-rose-900 border-rose-300",
-        bar: "bg-rose-600",
+        badge: "bg-rose-50 text-rose-800 border-rose-200",
+        bar: "bg-rose-500",
         icon: XCircle,
-        summary: "PD exceeds the manual-review upper bound for this LGD.",
+        headline: "High Default Risk — Recommended to Decline",
+        summary:
+          "The estimated chance of default exceeds both the approval limit and the manual-review buffer.",
       };
   }
 }
@@ -59,6 +157,7 @@ export function UnderwritingWorkbench() {
   const [ext1Enabled, setExt1Enabled] = useState<boolean>(
     DEFAULT_INPUT.EXT_SOURCE_1 !== null
   );
+  const [activePreset, setActivePreset] = useState<string | null>(null);
   const [result, setResult] = useState<ScoreResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -118,12 +217,13 @@ export function UnderwritingWorkbench() {
     }
   }
 
-  function applyPreset(values: Omit<ApplicationInput, "lgd">) {
+  function applyPreset(name: string, values: Omit<ApplicationInput, "lgd">) {
     const next: ApplicationInput = {
       ...values,
       lgd: form.lgd,
     };
     setForm(next);
+    setActivePreset(name);
     setExt1Enabled(values.EXT_SOURCE_1 !== null);
     setApiError(null);
     if (!configuredApiUrl) {
@@ -133,6 +233,7 @@ export function UnderwritingWorkbench() {
 
   function handleReset() {
     setForm(DEFAULT_INPUT);
+    setActivePreset(null);
     setExt1Enabled(DEFAULT_INPUT.EXT_SOURCE_1 !== null);
     setApiError(null);
     if (!configuredApiUrl) {
@@ -175,211 +276,247 @@ export function UnderwritingWorkbench() {
       : 1;
 
   return (
-    <section className="grid gap-6 lg:grid-cols-12">
-      {/* Left: Underwriting Form */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7 sm:p-6">
+    <section
+      id="calculator"
+      className="animate-fade-slide-up grid gap-6 lg:grid-cols-12"
+    >
+      {/* Left: Plain-English Underwriting Form */}
+      <div className="groww-card p-5 lg:col-span-7 sm:p-6">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
-              Application Underwriting Inputs
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+              Loan Application Simulator
             </h2>
-            <p className="text-sm text-slate-500">
-              11 application-time features + hypothetical LGD scenario
+            <p className="mt-0.5 text-sm text-slate-500">
+              Adjust applicant details below or pick a sample profile to test the
+              approval decision.
             </p>
           </div>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset Defaults
+            Reset
           </button>
         </div>
 
         {/* Presets */}
-        <div className="mb-5">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">
-            Quick Scenario Presets
-          </p>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {PRESET_APPLICATIONS.map((preset) => (
-              <button
-                key={preset.name}
-                type="button"
-                onClick={() => applyPreset(preset.values)}
-                className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 text-left transition hover:border-slate-300 hover:bg-slate-100"
-              >
-                <div className="text-xs font-semibold text-slate-800">
-                  {preset.name}
-                </div>
-                <div className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">
-                  {preset.description}
-                </div>
-              </button>
-            ))}
+        <div className="mb-6">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <Sparkles className="h-3.5 w-3.5 text-[#00b386]" />
+            Try a Sample Applicant Profile
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-3">
+            {PRESET_APPLICATIONS.map((preset) => {
+              const plain = PRESET_PLAIN_NAMES[preset.name] ?? {
+                title: preset.name,
+                subtitle: preset.description,
+              };
+              const isActive = activePreset === preset.name;
+              return (
+                <button
+                  key={preset.name}
+                  type="button"
+                  onClick={() => applyPreset(preset.name, preset.values)}
+                  className={`rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 ${
+                    isActive
+                      ? "border-[#00b386] bg-[#e6f7f2]/60 shadow-2xs"
+                      : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white"
+                  }`}
+                >
+                  <div className="text-xs font-bold text-slate-900">
+                    {plain.title}
+                  </div>
+                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-500">
+                    {plain.subtitle}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Financials */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700">
-                Total Annual Income (AMT_INCOME_TOTAL)
-              </span>
-              <input
-                type="number"
-                min={1000}
-                step={1000}
-                required
-                value={form.AMT_INCOME_TOTAL}
-                onChange={(e) =>
-                  setForm({ ...form, AMT_INCOME_TOTAL: Number(e.target.value) })
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
-            </label>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Group 1: Income & Loan */}
+          <div>
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              1. Income &amp; Loan Amount
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-medium text-slate-700">
+                  Annual Household Income
+                </span>
+                <input
+                  type="number"
+                  min={1000}
+                  step={1000}
+                  required
+                  value={form.AMT_INCOME_TOTAL}
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, AMT_INCOME_TOTAL: Number(e.target.value) });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                />
+              </label>
 
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700">
-                Credit Amount (AMT_CREDIT)
-              </span>
-              <input
-                type="number"
-                min={1000}
-                step={1000}
-                required
-                value={form.AMT_CREDIT}
-                onChange={(e) =>
-                  setForm({ ...form, AMT_CREDIT: Number(e.target.value) })
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
-            </label>
+              <label className="block">
+                <span className="text-xs font-medium text-slate-700">
+                  Requested Loan Amount
+                </span>
+                <input
+                  type="number"
+                  min={1000}
+                  step={1000}
+                  required
+                  value={form.AMT_CREDIT}
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, AMT_CREDIT: Number(e.target.value) });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                />
+              </label>
 
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700">
-                Loan Annuity (AMT_ANNUITY)
-              </span>
-              <input
-                type="number"
-                min={500}
-                step={500}
-                required
-                value={form.AMT_ANNUITY}
-                onChange={(e) =>
-                  setForm({ ...form, AMT_ANNUITY: Number(e.target.value) })
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
-            </label>
+              <label className="block">
+                <span className="text-xs font-medium text-slate-700">
+                  Annual Loan Repayment (Installment)
+                </span>
+                <input
+                  type="number"
+                  min={500}
+                  step={500}
+                  required
+                  value={form.AMT_ANNUITY}
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, AMT_ANNUITY: Number(e.target.value) });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                />
+              </label>
 
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700">
-                Goods Price (AMT_GOODS_PRICE)
-              </span>
-              <input
-                type="number"
-                min={1000}
-                step={1000}
-                required
-                value={form.AMT_GOODS_PRICE}
-                onChange={(e) =>
-                  setForm({ ...form, AMT_GOODS_PRICE: Number(e.target.value) })
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
-            </label>
+              <label className="block">
+                <span className="text-xs font-medium text-slate-700">
+                  Purchase / Asset Price
+                </span>
+                <input
+                  type="number"
+                  min={1000}
+                  step={1000}
+                  required
+                  value={form.AMT_GOODS_PRICE}
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, AMT_GOODS_PRICE: Number(e.target.value) });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                />
+              </label>
+            </div>
           </div>
 
-          {/* Demographics & Employment */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700">
-                Applicant Age (Years)
-              </span>
-              <input
-                type="number"
-                min={18}
-                max={80}
-                step={0.5}
-                required
-                value={form.AGE_YEARS}
-                onChange={(e) =>
-                  setForm({ ...form, AGE_YEARS: Number(e.target.value) })
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
-            </label>
+          {/* Group 2: Applicant Profile */}
+          <div>
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              2. Applicant Background
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-medium text-slate-700">
+                  Applicant Age (Years)
+                </span>
+                <input
+                  type="number"
+                  min={18}
+                  max={80}
+                  step={0.5}
+                  required
+                  value={form.AGE_YEARS}
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, AGE_YEARS: Number(e.target.value) });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                />
+              </label>
 
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700">
-                Employment Tenure (Years)
-              </span>
-              <input
-                type="number"
-                min={0}
-                max={60}
-                step={0.5}
-                required
-                value={form.EMPLOYED_YEARS}
-                onChange={(e) =>
-                  setForm({ ...form, EMPLOYED_YEARS: Number(e.target.value) })
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
-            </label>
+              <label className="block">
+                <span className="text-xs font-medium text-slate-700">
+                  Years in Current Employment
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={60}
+                  step={0.5}
+                  required
+                  value={form.EMPLOYED_YEARS}
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, EMPLOYED_YEARS: Number(e.target.value) });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                />
+              </label>
 
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700">
-                Education Level (NAME_EDUCATION_TYPE)
-              </span>
-              <select
-                value={form.NAME_EDUCATION_TYPE}
-                onChange={(e) =>
-                  setForm({ ...form, NAME_EDUCATION_TYPE: e.target.value })
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              >
-                {EDUCATION_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="block">
+                <span className="text-xs font-medium text-slate-700">
+                  Highest Education Level
+                </span>
+                <select
+                  value={form.NAME_EDUCATION_TYPE}
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, NAME_EDUCATION_TYPE: e.target.value });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                >
+                  {EDUCATION_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700">
-                Income Type (NAME_INCOME_TYPE)
-              </span>
-              <select
-                value={form.NAME_INCOME_TYPE}
-                onChange={(e) =>
-                  setForm({ ...form, NAME_INCOME_TYPE: e.target.value })
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              >
-                {INCOME_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="block">
+                <span className="text-xs font-medium text-slate-700">
+                  Primary Income Source
+                </span>
+                <select
+                  value={form.NAME_INCOME_TYPE}
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, NAME_INCOME_TYPE: e.target.value });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition focus:border-[#00b386] focus:bg-white focus:outline-none"
+                >
+                  {INCOME_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
 
-          {/* External Sources */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-600">
-              External Bureau Scores (0.00 – 1.00)
-            </p>
+          {/* Group 3: External Credit Bureau Scores */}
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                3. External Credit Bureau Scores (0 = Risky, 1 = Strong)
+              </span>
+            </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-700">
-                    EXT_SOURCE_1
+                    Credit Score 1
                   </span>
                   <label className="inline-flex items-center gap-1 text-[11px] text-slate-600">
                     <input
@@ -387,15 +524,16 @@ export function UnderwritingWorkbench() {
                       checked={ext1Enabled}
                       onChange={(e) => {
                         const checked = e.target.checked;
+                        setActivePreset(null);
                         setExt1Enabled(checked);
                         setForm({
                           ...form,
                           EXT_SOURCE_1: checked ? form.EXT_SOURCE_1 ?? 0.5 : null,
                         });
                       }}
-                      className="rounded border-slate-300"
+                      className="rounded border-slate-300 accent-[#00b386]"
                     />
-                    Provided
+                    Available
                   </label>
                 </div>
                 <input
@@ -405,21 +543,22 @@ export function UnderwritingWorkbench() {
                   step={0.01}
                   disabled={!ext1Enabled}
                   value={ext1Enabled ? (form.EXT_SOURCE_1 ?? 0.5) : ""}
-                  placeholder="Missing (null)"
-                  onChange={(e) =>
+                  placeholder="Not provided"
+                  onChange={(e) => {
+                    setActivePreset(null);
                     setForm({
                       ...form,
                       EXT_SOURCE_1:
                         e.target.value === "" ? null : Number(e.target.value),
-                    })
-                  }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-slate-900 focus:outline-none"
+                    });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-[#00b386] focus:outline-none"
                 />
               </div>
 
               <label className="block">
                 <span className="text-xs font-medium text-slate-700">
-                  EXT_SOURCE_2
+                  Credit Score 2
                 </span>
                 <input
                   type="number"
@@ -428,16 +567,17 @@ export function UnderwritingWorkbench() {
                   step={0.01}
                   required
                   value={form.EXT_SOURCE_2}
-                  onChange={(e) =>
-                    setForm({ ...form, EXT_SOURCE_2: Number(e.target.value) })
-                  }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, EXT_SOURCE_2: Number(e.target.value) });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-[#00b386] focus:outline-none"
                 />
               </label>
 
               <label className="block">
                 <span className="text-xs font-medium text-slate-700">
-                  EXT_SOURCE_3
+                  Credit Score 3
                 </span>
                 <input
                   type="number"
@@ -446,50 +586,59 @@ export function UnderwritingWorkbench() {
                   step={0.01}
                   required
                   value={form.EXT_SOURCE_3}
-                  onChange={(e) =>
-                    setForm({ ...form, EXT_SOURCE_3: Number(e.target.value) })
-                  }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  onChange={(e) => {
+                    setActivePreset(null);
+                    setForm({ ...form, EXT_SOURCE_3: Number(e.target.value) });
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-[#00b386] focus:outline-none"
                 />
               </label>
             </div>
           </div>
 
-          {/* LGD Selector */}
+          {/* Group 4: LGD Selector */}
           <div>
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Hypothetical LGD Scenario
+                4. Expected Loss if Borrower Defaults (Hypothetical LGD)
               </span>
               <span className="text-xs text-slate-500">
-                Cutoff PD: {(activeLgdMeta.cutoffPd * 100).toFixed(1)}% | OOF
-                Approval: {activeLgdMeta.approvalRatePct.toFixed(2)}%
+                Approval limit: {(activeLgdMeta.cutoffPd * 100).toFixed(1)}% PD ·{" "}
+                {activeLgdMeta.approvalRatePct.toFixed(1)}% approved
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {LGD_OPTIONS.map((opt) => {
                 const selected = form.lgd === opt.value;
+                const plainLgd = LGD_PLAIN_LABELS[opt.value] ?? {
+                  title: opt.label,
+                  desc: "Scenario",
+                };
                 return (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => handleLgdSelect(opt.value)}
-                    className={`rounded-xl border px-3 py-2.5 text-left transition ${
+                    className={`rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 ${
                       selected
-                        ? "border-slate-900 bg-slate-900 text-white shadow-xs"
+                        ? "border-[#00b386] bg-[#e6f7f2] text-slate-900 shadow-2xs"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                     }`}
                   >
-                    <div className="text-sm font-semibold">
-                      LGD {opt.value.toFixed(2)}
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold">{plainLgd.title}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          selected
+                            ? "bg-[#00b386] text-white"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        LGD {opt.value.toFixed(2)}
+                      </span>
                     </div>
-                    <div
-                      className={`text-[11px] ${
-                        selected ? "text-slate-300" : "text-slate-500"
-                      }`}
-                    >
-                      Cutoff {(opt.cutoffPd * 100).toFixed(1)}% · Bad{" "}
-                      {opt.badRatePct.toFixed(2)}%
+                    <div className="mt-0.5 text-[11px] text-slate-500">
+                      {plainLgd.desc} · Cutoff {(opt.cutoffPd * 100).toFixed(1)}%
                     </div>
                   </button>
                 );
@@ -497,36 +646,43 @@ export function UnderwritingWorkbench() {
             </div>
           </div>
 
-          {/* Submit */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="text-xs text-slate-500">
-              Derived ratios: Credit/Goods{" "}
-              <span className="font-medium text-slate-700">
-                {creditGoodsRatio.toFixed(2)}x
-              </span>{" "}
-              · Term{" "}
-              <span className="font-medium text-slate-700">
-                {creditTerm.toFixed(1)}
-              </span>{" "}
-              · Annuity/Income{" "}
-              <span className="font-medium text-slate-700">
-                {(annuityIncomeRatio * 100).toFixed(1)}%
+          {/* Derived Ratios & Submit */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap gap-3 text-xs text-slate-500">
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1">
+                Loan / Asset:{" "}
+                <strong className="text-slate-800">
+                  {creditGoodsRatio.toFixed(2)}x
+                </strong>
+              </span>
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1">
+                Repayment Span:{" "}
+                <strong className="text-slate-800">
+                  {creditTerm.toFixed(1)} yrs
+                </strong>
+              </span>
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1">
+                Payment / Income:{" "}
+                <strong className="text-slate-800">
+                  {(annuityIncomeRatio * 100).toFixed(1)}%
+                </strong>
               </span>
             </div>
+
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#00b386] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#009973] disabled:translate-y-0 disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Scoring...
+                  Calculating Risk...
                 </>
               ) : (
                 <>
                   <Activity className="h-4 w-4" />
-                  Score Application
+                  Check Risk &amp; Decision
                 </>
               )}
             </button>
@@ -534,20 +690,25 @@ export function UnderwritingWorkbench() {
         </form>
       </div>
 
-      {/* Right: Decision & Top Drivers */}
+      {/* Right: Decision & Plain-English Drivers */}
       <div className="space-y-4 lg:col-span-5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="groww-card sticky top-20 p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <h2 className="text-lg font-semibold text-slate-900">
-              Underwriting Decision
-            </h2>
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                Risk Assessment Result
+              </h2>
+              <p className="text-xs text-slate-500">
+                Calibrated probability of default &amp; top reasons
+              </p>
+            </div>
             {result?.mode === "live" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#99e2ce] bg-[#e6f7f2] px-2.5 py-1 text-xs font-semibold text-[#007a5a]">
                 <Server className="h-3 w-3" />
-                Live Scoring API
+                Live Model API
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
                 <FlaskConical className="h-3 w-3" />
                 Offline Demo Fallback
               </span>
@@ -556,15 +717,15 @@ export function UnderwritingWorkbench() {
 
           {/* Offline Demo Fallback Notice */}
           {(!configuredApiUrl || result?.mode === "offline_demo") && (
-            <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/80 p-3 text-xs text-indigo-950">
+            <div className="mb-4 rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3 text-xs leading-relaxed text-indigo-950">
               <div className="flex items-start gap-2">
-                <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700" />
+                <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
                 <div>
                   <span className="font-semibold">
                     Offline Demo Fallback Active:
                   </span>{" "}
                   {result?.notice ??
-                    "NEXT_PUBLIC_SCORING_API_URL is unset. Displaying a deterministic heuristic preview rather than live LightGBM + Platt API output."}
+                    "NEXT_PUBLIC_SCORING_API_URL is unset. Showing a built-in demo estimate instead of the live LightGBM + Platt scoring server."}
                 </div>
               </div>
             </div>
@@ -583,7 +744,7 @@ export function UnderwritingWorkbench() {
                   <button
                     type="button"
                     onClick={handleOfflinePreviewFallback}
-                    className="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-medium text-rose-800 hover:bg-rose-100"
+                    className="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 transition hover:bg-rose-100"
                   >
                     Preview with Offline Demo Fallback
                   </button>
@@ -594,7 +755,6 @@ export function UnderwritingWorkbench() {
 
           {result ? (
             <div className="space-y-5">
-              {/* Band Badge + PD */}
               {(() => {
                 const style = bandStyles(result.risk_band);
                 const BandIcon = style.icon;
@@ -608,64 +768,72 @@ export function UnderwritingWorkbench() {
 
                 return (
                   <>
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
                       <div>
-                        <div className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                          Calibrated PD
+                        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                          Estimated Chance of Default
                         </div>
-                        <div className="mt-0.5 text-3xl font-bold tracking-tight text-slate-900">
+                        <div className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
                           {(result.calibrated_pd * 100).toFixed(2)}%
                         </div>
                         <div className="text-xs text-slate-500">
-                          Raw probability: {result.calibrated_pd.toFixed(4)}
+                          Calibrated PD: {result.calibrated_pd.toFixed(4)}
                         </div>
                       </div>
 
                       <div
-                        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ${style.badge}`}
+                        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-all ${style.badge}`}
                       >
                         <BandIcon className="h-5 w-5" />
                         {result.risk_band}
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-600">{style.summary}</p>
+                    <div className="rounded-xl bg-slate-50 px-3.5 py-2.5">
+                      <div className="text-xs font-semibold text-slate-800">
+                        {style.headline}
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {style.summary}
+                      </p>
+                    </div>
 
-                    {/* PD Threshold Gauge */}
-                    <div className="space-y-1.5">
+                    {/* Risk Meter Gauge */}
+                    <div className="space-y-2">
                       <div className="flex justify-between text-[11px] font-medium text-slate-500">
-                        <span>0% PD</span>
-                        <span>
+                        <span>0%</span>
+                        <span className="text-[#007a5a]">
                           Approve ≤ {(result.cutoff_pd * 100).toFixed(1)}%
                         </span>
-                        <span>
+                        <span className="text-amber-700">
                           Review ≤ {(reviewHi * 100).toFixed(1)}%
                         </span>
-                        <span>40%+</span>
+                        <span className="text-rose-700">40%+</span>
                       </div>
-                      <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-slate-100">
                         <div
-                          className="absolute inset-y-0 left-0 bg-emerald-200/70"
+                          className="absolute inset-y-0 left-0 bg-[#b2ece0]"
                           style={{ width: `${cutoffPct}%` }}
                         />
                         <div
-                          className="absolute inset-y-0 bg-amber-200/80"
+                          className="absolute inset-y-0 bg-amber-200"
                           style={{
                             left: `${cutoffPct}%`,
                             width: `${Math.max(0, reviewHiPct - cutoffPct)}%`,
                           }}
                         />
                         <div
-                          className="absolute inset-y-0 right-0 bg-rose-200/70"
+                          className="absolute inset-y-0 right-0 bg-rose-200"
                           style={{ left: `${reviewHiPct}%` }}
                         />
                         <div
-                          className={`absolute top-0 h-full w-1.5 rounded-full ${style.bar}`}
-                          style={{ left: `calc(${gaugePct}% - 3px)` }}
+                          className={`absolute top-0 h-full w-2 rounded-full shadow-xs transition-all duration-500 ${style.bar}`}
+                          style={{ left: `calc(${gaugePct}% - 4px)` }}
                         />
                       </div>
                       <div className="text-[11px] text-slate-500">
-                        Scenario: LGD {result.lgd_scenario.toFixed(2)} · Cutoff{" "}
+                        Active setting: {Math.round(result.lgd_scenario * 100)}%
+                        loss assumption · Auto-approve limit{" "}
                         {(result.cutoff_pd * 100).toFixed(1)}%
                       </div>
                     </div>
@@ -673,42 +841,54 @@ export function UnderwritingWorkbench() {
                 );
               })()}
 
-              {/* Top Drivers */}
+              {/* Top Drivers in Plain English */}
               <div className="border-t border-slate-100 pt-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-slate-900">
-                    Top Risk Drivers
+                  <h3 className="text-sm font-bold text-slate-900">
+                    What Drove This Decision?
                   </h3>
                   <span className="text-[11px] text-slate-500">
-                    + increases PD · − reduces PD
+                    Top 5 model factors
                   </span>
                 </div>
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {result.top_drivers.map((driver) => {
                     const isPositive = driver.contribution >= 0;
                     const widthPct = Math.max(
-                      6,
-                      Math.round((Math.abs(driver.contribution) / maxAbsDriver) * 100)
+                      8,
+                      Math.round(
+                        (Math.abs(driver.contribution) / maxAbsDriver) * 100
+                      )
                     );
+                    const plain = getPlainDriver(driver.feature);
                     return (
                       <div key={driver.feature} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-mono font-medium text-slate-800">
-                            {driver.feature}
-                          </span>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <div>
+                            <span className="font-semibold text-slate-800">
+                              {plain.label}
+                            </span>
+                            <span className="ml-1.5 text-[11px] text-slate-400">
+                              ({plain.hint})
+                            </span>
+                          </div>
                           <span
-                            className={`font-mono font-semibold ${
-                              isPositive ? "text-rose-700" : "text-emerald-700"
+                            className={`inline-flex shrink-0 items-center gap-1 font-semibold ${
+                              isPositive ? "text-rose-600" : "text-[#008f6b]"
                             }`}
                           >
-                            {isPositive ? "+" : ""}
-                            {driver.contribution.toFixed(4)}
+                            {isPositive ? (
+                              <TrendingUp className="h-3 w-3" />
+                            ) : (
+                              <TrendingDown className="h-3 w-3" />
+                            )}
+                            {isPositive ? "Raises risk" : "Lowers risk"}
                           </span>
                         </div>
                         <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className={`h-full rounded-full ${
-                              isPositive ? "bg-rose-500" : "bg-emerald-500"
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              isPositive ? "bg-rose-400" : "bg-[#00b386]"
                             }`}
                             style={{ width: `${widthPct}%` }}
                           />
@@ -722,7 +902,7 @@ export function UnderwritingWorkbench() {
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-slate-500">
               <ShieldAlert className="mb-2 h-8 w-8 text-slate-400" />
-              Submit the application form to score PD and view drivers.
+              Enter applicant details and click Check Risk &amp; Decision.
             </div>
           )}
         </div>
