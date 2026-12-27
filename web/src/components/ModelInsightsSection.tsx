@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { CountUpNumber } from "@/components/CountUpNumber";
 import modelMeta from "@/data/model_meta.json";
 import { BarChart3, CheckCircle2, Layers } from "lucide-react";
 
@@ -132,8 +133,12 @@ export function ScorecardView() {
               <div className="text-xs font-semibold text-slate-700">
                 {m.label}
               </div>
-              <div className="mt-1 text-xl font-bold text-slate-900">
-                {m.value}
+              <div className="mt-1 text-2xl font-extrabold text-slate-900">
+                <CountUpNumber
+                  value={Number(m.value)}
+                  decimals={4}
+                  duration={0.85}
+                />
               </div>
               <div className="text-[11px] text-slate-400">{m.sub}</div>
             </motion.div>
@@ -146,15 +151,25 @@ export function ScorecardView() {
           </div>
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="rounded-lg bg-[#e6f7f2] p-2.5 text-[#007a5a]">
-              <div className="text-sm font-bold">{bands.approve}%</div>
+              <div className="text-base font-extrabold">
+                <CountUpNumber value={bands.approve} decimals={1} suffix="%" />
+              </div>
               <div className="text-[11px] font-medium">Approved</div>
             </div>
             <div className="rounded-lg bg-amber-100/80 p-2.5 text-amber-900">
-              <div className="text-sm font-bold">{bands.manual_review}%</div>
+              <div className="text-base font-extrabold">
+                <CountUpNumber
+                  value={bands.manual_review}
+                  decimals={2}
+                  suffix="%"
+                />
+              </div>
               <div className="text-[11px] font-medium">Manual Review</div>
             </div>
             <div className="rounded-lg bg-rose-100/80 p-2.5 text-rose-900">
-              <div className="text-sm font-bold">{bands.reject}%</div>
+              <div className="text-base font-extrabold">
+                <CountUpNumber value={bands.reject} decimals={2} suffix="%" />
+              </div>
               <div className="text-[11px] font-medium">Declined</div>
             </div>
           </div>

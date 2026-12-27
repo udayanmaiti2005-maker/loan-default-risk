@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { CountUpNumber } from "@/components/CountUpNumber";
 import {
   Activity,
   AlertCircle,
@@ -788,11 +789,21 @@ export function UnderwritingWorkbench() {
                         <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                           Estimated Chance of Default
                         </div>
-                        <div className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-                          {(result.calibrated_pd * 100).toFixed(2)}%
+                        <div className="mt-1 text-4xl font-extrabold tracking-tight text-slate-900">
+                          <CountUpNumber
+                            value={result.calibrated_pd * 100}
+                            decimals={2}
+                            suffix="%"
+                            duration={0.9}
+                          />
                         </div>
                         <div className="text-xs text-slate-500">
-                          Calibrated PD: {result.calibrated_pd.toFixed(4)}
+                          Calibrated PD:{" "}
+                          <CountUpNumber
+                            value={result.calibrated_pd}
+                            decimals={4}
+                            duration={0.9}
+                          />
                         </div>
                       </div>
 
