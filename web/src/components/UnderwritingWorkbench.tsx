@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Activity,
   AlertCircle,
@@ -292,14 +293,17 @@ export function UnderwritingWorkbench() {
               approval decision.
             </p>
           </div>
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 350, damping: 20 }}
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
-          </button>
+          </motion.button>
         </div>
 
         {/* Presets */}
@@ -316,11 +320,14 @@ export function UnderwritingWorkbench() {
               };
               const isActive = activePreset === preset.name;
               return (
-                <button
+                <motion.button
                   key={preset.name}
                   type="button"
+                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 340, damping: 20 }}
                   onClick={() => applyPreset(preset.name, preset.values)}
-                  className={`rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 ${
+                  className={`rounded-xl border p-3 text-left transition-colors ${
                     isActive
                       ? "border-[#00b386] bg-[#e6f7f2]/60 shadow-2xs"
                       : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white"
@@ -332,7 +339,7 @@ export function UnderwritingWorkbench() {
                   <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-500">
                     {plain.subtitle}
                   </div>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -615,11 +622,14 @@ export function UnderwritingWorkbench() {
                   desc: "Scenario",
                 };
                 return (
-                  <button
+                  <motion.button
                     key={opt.value}
                     type="button"
+                    whileHover={{ scale: 1.02, y: -1 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 340, damping: 20 }}
                     onClick={() => handleLgdSelect(opt.value)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 ${
+                    className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                       selected
                         ? "border-[#00b386] bg-[#e6f7f2] text-slate-900 shadow-2xs"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
@@ -640,7 +650,7 @@ export function UnderwritingWorkbench() {
                     <div className="mt-0.5 text-[11px] text-slate-500">
                       {plainLgd.desc} · Cutoff {(opt.cutoffPd * 100).toFixed(1)}%
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -669,10 +679,13 @@ export function UnderwritingWorkbench() {
               </span>
             </div>
 
-            <button
+            <motion.button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#00b386] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#009973] disabled:translate-y-0 disabled:opacity-60"
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 350, damping: 20 }}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#00b386] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#009973] disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -685,7 +698,7 @@ export function UnderwritingWorkbench() {
                   Check Risk &amp; Decision
                 </>
               )}
-            </button>
+            </motion.button>
           </div>
         </form>
       </div>
@@ -741,13 +754,15 @@ export function UnderwritingWorkbench() {
                     <span className="font-semibold">Live API Error:</span>{" "}
                     {apiError}
                   </p>
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={handleOfflinePreviewFallback}
-                    className="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 transition hover:bg-rose-100"
+                    className="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 transition-colors hover:bg-rose-100"
                   >
                     Preview with Offline Demo Fallback
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </div>

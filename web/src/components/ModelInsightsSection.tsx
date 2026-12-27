@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import modelMeta from "@/data/model_meta.json";
 import { BarChart3, CheckCircle2, Layers } from "lucide-react";
 
@@ -67,11 +68,7 @@ const TOP_SHAP_PLAIN: Record<string, string> = {
   EXT_SOURCE_1: "External Credit Score 1",
 };
 
-export function ModelInsightsSection() {
-  const [selectedFigure, setSelectedFigure] = useState<string>(FIGURES[0].file);
-  const activeFigure =
-    FIGURES.find((f) => f.file === selectedFigure) ?? FIGURES[0];
-
+export function ScorecardView() {
   const metrics = modelMeta.verified_holdout_test_20pct;
   const bands = modelMeta.risk_bands_oof_pct;
 
@@ -104,212 +101,241 @@ export function ModelInsightsSection() {
   ];
 
   return (
-    <section className="animate-fade-slide-up space-y-6">
-      {/* Verified Metrics + LGD Sensitivity */}
-      <div id="scorecard" className="grid gap-6 lg:grid-cols-12">
-        <div className="groww-card p-5 lg:col-span-5 sm:p-6">
-          <div className="mb-3 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e6f7f2] text-[#00b386]">
-              <CheckCircle2 className="h-4 w-4" />
+    <div className="grid gap-6 lg:grid-cols-12">
+      <div className="groww-card p-5 lg:col-span-5 sm:p-6">
+        <div className="mb-3 flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e6f7f2] text-[#00b386]">
+            <CheckCircle2 className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+              Model Accuracy Scorecard
+            </h2>
+            <p className="text-xs text-slate-500">
+              Tested once on 20% unseen applications
+            </p>
+          </div>
+        </div>
+        <p className="mb-4 text-xs leading-relaxed text-slate-500">
+          Because only ~8.07% of loans default, plain accuracy is misleading. We
+          measure ranking power and probability calibration instead.
+        </p>
+
+        <div className="grid grid-cols-2 gap-3">
+          {plainMetrics.map((m) => (
+            <motion.div
+              key={m.label}
+              whileHover={{ scale: 1.02, y: -2 }}
+              transition={{ type: "spring", stiffness: 320, damping: 20 }}
+              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 hover:border-[#00b386]/50 hover:bg-white"
+            >
+              <div className="text-xs font-semibold text-slate-700">
+                {m.label}
+              </div>
+              <div className="mt-1 text-xl font-bold text-slate-900">
+                {m.value}
+              </div>
+              <div className="text-[11px] text-slate-400">{m.sub}</div>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+          <div className="mb-2 text-xs font-semibold text-slate-800">
+            Typical Decision Split (Standard 60% Loss Scenario)
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="rounded-lg bg-[#e6f7f2] p-2.5 text-[#007a5a]">
+              <div className="text-sm font-bold">{bands.approve}%</div>
+              <div className="text-[11px] font-medium">Approved</div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-slate-900">
-                Model Accuracy Scorecard
-              </h2>
-              <p className="text-xs text-slate-500">
-                Tested once on 20% unseen applications
-              </p>
+            <div className="rounded-lg bg-amber-100/80 p-2.5 text-amber-900">
+              <div className="text-sm font-bold">{bands.manual_review}%</div>
+              <div className="text-[11px] font-medium">Manual Review</div>
+            </div>
+            <div className="rounded-lg bg-rose-100/80 p-2.5 text-rose-900">
+              <div className="text-sm font-bold">{bands.reject}%</div>
+              <div className="text-[11px] font-medium">Declined</div>
             </div>
           </div>
-          <p className="mb-4 text-xs leading-relaxed text-slate-500">
-            Because only ~8.07% of loans default, plain accuracy is misleading.
-            We measure ranking power and probability calibration instead.
-          </p>
+        </div>
+      </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {plainMetrics.map((m) => (
-              <div
-                key={m.label}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition hover:border-[#00b386]/50 hover:bg-white"
+      {/* LGD Sensitivity Table & Top Global Factors */}
+      <div className="groww-card p-5 lg:col-span-7 sm:p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+            <Layers className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+              How Loss Assumptions Affect Approvals
+            </h2>
+            <p className="text-xs text-slate-500">
+              Stricter loss assumptions lower the approval limit and reduce bad
+              loans
+            </p>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="py-2.5 pr-4">Expected Loss (LGD)</th>
+                <th className="py-2.5 pr-4">Max Default Risk Allowed</th>
+                <th className="py-2.5 pr-4">Applications Approved</th>
+                <th className="py-2.5">Default Rate Among Approved</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {modelMeta.lgd_sensitivity_oof.map((row) => (
+                <tr
+                  key={row.lgd}
+                  className="text-slate-800 transition hover:bg-slate-50/80"
+                >
+                  <td className="py-3 pr-4 font-bold">
+                    {Math.round(row.lgd * 100)}% Loss{" "}
+                    <span className="text-xs font-normal text-slate-400">
+                      ({row.lgd.toFixed(2)})
+                    </span>
+                  </td>
+                  <td className="py-3 pr-4 font-semibold text-[#008f6b]">
+                    {(row.cutoff_pd * 100).toFixed(1)}%
+                  </td>
+                  <td className="py-3 pr-4">
+                    {row.approval_rate_pct.toFixed(2)}%
+                  </td>
+                  <td className="py-3">{row.bad_rate_pct.toFixed(2)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-6 border-t border-slate-100 pt-4">
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Top Factors the Model Uses Most
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {modelMeta.top_shap_features.map((feat, idx) => (
+              <motion.span
+                key={feat}
+                whileHover={{ scale: 1.04, y: -1 }}
+                transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                className="inline-flex cursor-default items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-[#00b386]/50 hover:bg-[#e6f7f2]/40"
               >
-                <div className="text-xs font-semibold text-slate-700">
-                  {m.label}
-                </div>
-                <div className="mt-1 text-xl font-bold text-slate-900">
-                  {m.value}
-                </div>
-                <div className="text-[11px] text-slate-400">{m.sub}</div>
-              </div>
+                <span className="text-[11px] font-bold text-[#00b386]">
+                  #{idx + 1}
+                </span>
+                {TOP_SHAP_PLAIN[feat] ?? feat}
+              </motion.span>
             ))}
           </div>
-
-          <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-            <div className="mb-2 text-xs font-semibold text-slate-800">
-              Typical Decision Split (Standard 60% Loss Scenario)
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded-lg bg-[#e6f7f2] p-2.5 text-[#007a5a]">
-                <div className="text-sm font-bold">{bands.approve}%</div>
-                <div className="text-[11px] font-medium">Approved</div>
-              </div>
-              <div className="rounded-lg bg-amber-100/80 p-2.5 text-amber-900">
-                <div className="text-sm font-bold">{bands.manual_review}%</div>
-                <div className="text-[11px] font-medium">Manual Review</div>
-              </div>
-              <div className="rounded-lg bg-rose-100/80 p-2.5 text-rose-900">
-                <div className="text-sm font-bold">{bands.reject}%</div>
-                <div className="text-[11px] font-medium">Declined</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* LGD Sensitivity Table & Top Global Factors */}
-        <div className="groww-card p-5 lg:col-span-7 sm:p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <Layers className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-slate-900">
-                How Loss Assumptions Affect Approvals
-              </h2>
-              <p className="text-xs text-slate-500">
-                Stricter loss assumptions lower the approval limit and reduce
-                bad loans
-              </p>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="py-2.5 pr-4">Expected Loss (LGD)</th>
-                  <th className="py-2.5 pr-4">Max Default Risk Allowed</th>
-                  <th className="py-2.5 pr-4">Applications Approved</th>
-                  <th className="py-2.5">Default Rate Among Approved</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {modelMeta.lgd_sensitivity_oof.map((row) => (
-                  <tr
-                    key={row.lgd}
-                    className="text-slate-800 transition hover:bg-slate-50/80"
-                  >
-                    <td className="py-3 pr-4 font-bold">
-                      {Math.round(row.lgd * 100)}% Loss{" "}
-                      <span className="text-xs font-normal text-slate-400">
-                        ({row.lgd.toFixed(2)})
-                      </span>
-                    </td>
-                    <td className="py-3 pr-4 font-semibold text-[#008f6b]">
-                      {(row.cutoff_pd * 100).toFixed(1)}%
-                    </td>
-                    <td className="py-3 pr-4">
-                      {row.approval_rate_pct.toFixed(2)}%
-                    </td>
-                    <td className="py-3">{row.bad_rate_pct.toFixed(2)}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-6 border-t border-slate-100 pt-4">
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Top Factors the Model Uses Most
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {modelMeta.top_shap_features.map((feat, idx) => (
-                <span
-                  key={feat}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 transition hover:border-[#00b386]/50 hover:bg-[#e6f7f2]/40"
-                >
-                  <span className="text-[11px] font-bold text-[#00b386]">
-                    #{idx + 1}
-                  </span>
-                  {TOP_SHAP_PLAIN[feat] ?? feat}
-                </span>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Figures Gallery */}
-      <div id="charts" className="groww-card p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e6f7f2] text-[#00b386]">
-              <BarChart3 className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-slate-900">
-                Explore Model Charts &amp; Diagnostics
-              </h2>
-              <p className="text-xs text-slate-500">
-                Visual evidence from data exploration, calibration, and feature
-                impact analysis
-              </p>
-            </div>
+export function ChartsView() {
+  const [selectedFigure, setSelectedFigure] = useState<string>(FIGURES[0].file);
+  const activeFigure =
+    FIGURES.find((f) => f.file === selectedFigure) ?? FIGURES[0];
+
+  return (
+    <div className="groww-card p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e6f7f2] text-[#00b386]">
+            <BarChart3 className="h-4 w-4" />
           </div>
-        </div>
-
-        <div className="grid gap-5 lg:grid-cols-12">
-          <div className="flex flex-col gap-2 lg:col-span-4">
-            {FIGURES.map((fig) => {
-              const active = fig.file === selectedFigure;
-              return (
-                <button
-                  key={fig.file}
-                  type="button"
-                  onClick={() => setSelectedFigure(fig.file)}
-                  className={`rounded-xl border p-3.5 text-left transition-all duration-200 ${
-                    active
-                      ? "border-[#00b386] bg-[#e6f7f2] text-slate-900 shadow-2xs"
-                      : "border-slate-200 bg-slate-50/60 text-slate-800 hover:border-slate-300 hover:bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold">{fig.title}</span>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        active
-                          ? "bg-[#00b386] text-white"
-                          : "bg-slate-200/80 text-slate-600"
-                      }`}
-                    >
-                      {fig.category}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-8">
-            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900">
-                {activeFigure.title}
-              </h3>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-500 shadow-2xs">
-                {activeFigure.category}
-              </span>
-            </div>
-            <p className="mb-3 text-xs leading-relaxed text-slate-600">
-              {activeFigure.caption}
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+              Explore Model Charts &amp; Diagnostics
+            </h2>
+            <p className="text-xs text-slate-500">
+              Select any diagnostic chart below to inspect how the model behaves
             </p>
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2">
-              <img
-                src={`/figures/${activeFigure.file}`}
-                alt={activeFigure.title}
-                className="h-auto w-full object-contain transition-opacity duration-300"
-              />
-            </div>
           </div>
         </div>
       </div>
+
+      <div className="grid gap-5 lg:grid-cols-12">
+        <div className="flex flex-col gap-2 lg:col-span-4">
+          {FIGURES.map((fig) => {
+            const active = fig.file === selectedFigure;
+            return (
+              <motion.button
+                key={fig.file}
+                type="button"
+                whileHover={{ scale: 1.02, x: 2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 340, damping: 22 }}
+                onClick={() => setSelectedFigure(fig.file)}
+                className={`rounded-xl border p-3.5 text-left transition-colors ${
+                  active
+                    ? "border-[#00b386] bg-[#e6f7f2] text-slate-900 shadow-2xs"
+                    : "border-slate-200 bg-slate-50/60 text-slate-800 hover:border-slate-300 hover:bg-white"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold">{fig.title}</span>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      active
+                        ? "bg-[#00b386] text-white"
+                        : "bg-slate-200/80 text-slate-600"
+                    }`}
+                  >
+                    {fig.category}
+                  </span>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-8">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeFigure.file}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+            >
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-bold text-slate-900">
+                  {activeFigure.title}
+                </h3>
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-500 shadow-2xs">
+                  {activeFigure.category}
+                </span>
+              </div>
+              <p className="mb-3 text-xs leading-relaxed text-slate-600">
+                {activeFigure.caption}
+              </p>
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2">
+                <img
+                  src={`/figures/${activeFigure.file}`}
+                  alt={activeFigure.title}
+                  className="h-auto w-full object-contain"
+                />
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ModelInsightsSection() {
+  return (
+    <section className="space-y-6">
+      <ScorecardView />
+      <ChartsView />
     </section>
   );
 }
