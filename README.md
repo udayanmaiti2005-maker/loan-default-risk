@@ -1,4 +1,4 @@
-# Credit Risk & Loan Default Prediction Workbench
+# Credit Risk & Loan Default Prediction
 
 [![Live Workbench](https://img.shields.io/badge/Live%20App-Vercel-black?style=for-the-badge&logo=vercel)](https://loan-default-risk-xi.vercel.app/) [![Scoring API](https://img.shields.io/badge/Scoring%20API-Railway-0B0D0E?style=for-the-badge&logo=railway)](https://loan-default-risk-production.up.railway.app/docs) [![Model](https://img.shields.io/badge/Model-LightGBM%20%2B%20Platt%20Calibration-blue?style=for-the-badge)](#6-modeling-calibration--evaluation-math) [![Test ROC-AUC](https://img.shields.io/badge/Test%20ROC--AUC-0.7697-success?style=for-the-badge)](#7-results--verified-scorecard)
 
