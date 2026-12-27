@@ -36,7 +36,7 @@ Before reading the results, please note four non-negotiable boundaries of this p
 
 ---
 
-## 1. What Is This Project? (Plain-English Guide)
+## 1. What Is This Project?
 
 When someone applies for a loan, the lender faces a simple but expensive question: **Will this person pay the loan back on time?**
 
@@ -75,7 +75,7 @@ Instead of relying on a blunt yes/no rule, this project trains a machine learnin
 | `DAYS_EMPLOYED` | Contains a sentinel placeholder value of `365243` for pensioners/unemployed applicants (`55,374` rows / `18.01%`) | Replaced `365243` with `NaN` and added a binary `DAYS_EMPLOYED_ANOM` indicator flag |
 | `DAYS_BIRTH` | Stored as negative days before the application date (`20.5`–`69.07` years) | Converted to positive `AGE_YEARS = -DAYS_BIRTH / 365.25` |
 | `DAYS_EMPLOYED` | Stored as negative days before the application date | Converted to positive `EMPLOYED_YEARS = -DAYS_EMPLOYED / 365.25` |
-| `CODE_GENDER` | Contains rare `XNA` category (`4` rows) | Handled gracefully via categorical encoding; also audited in fairness ablation |
+| `CODE_GENDER` | Contains rare `XNA` category (`4` rows) | Handled via categorical encoding; also audited in fairness ablation |
 | `EXT_SOURCE_1/2/3` | External credit bureau scores with notable missingness | Retained `NaN` (informative in tree models) and imputed inside `Pipeline` for linear models |
 | Building-related fields | `67` columns with `>0%` missingness (up to `69.87%`) | Missingness patterns treated systematically via imputation inside training folds |
 
