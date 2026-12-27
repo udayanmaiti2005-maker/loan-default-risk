@@ -111,13 +111,13 @@ Raw dollar amounts alone rarely tell the full credit story—a `$500,000` loan m
 
 | Engineered Feature | Formula | Business Intuition |
 | :--- | :--- | :--- |
-| `CREDIT_INCOME_RATIO` | $\frac{\text{AMT\_CREDIT}}{\text{AMT\_INCOME\_TOTAL}}$ | Total loan size relative to annual income (leverage proxy) |
-| `ANNUITY_INCOME_RATIO` | $\frac{\text{AMT\_ANNUITY}}{\text{AMT\_INCOME\_TOTAL}}$ | Annual debt-service burden relative to income |
-| `CREDIT_TERM` | $\frac{\text{AMT\_ANNUITY}}{\text{AMT\_CREDIT}}$ | Implied repayment pace / inverse loan term |
-| `CREDIT_GOODS_RATIO` | $\frac{\text{AMT\_CREDIT}}{\text{AMT\_GOODS\_PRICE}}$ | Whether the client is borrowing more than the financed asset's value |
-| `AGE_YEARS` | $\frac{-\text{DAYS\_BIRTH}}{365.25}$ | Applicant age in readable years |
-| `EMPLOYED_YEARS` | $\frac{-\text{DAYS\_EMPLOYED}}{365.25}$ | Employment tenure in years (after fixing `365243` sentinel) |
-| `EMPLOYED_TO_AGE_RATIO` | $\frac{\text{EMPLOYED\_YEARS}}{\text{AGE\_YEARS}}$ | Career stability relative to age |
+| `CREDIT_INCOME_RATIO` | `AMT_CREDIT / AMT_INCOME_TOTAL` | Total loan size relative to annual income (leverage proxy) |
+| `ANNUITY_INCOME_RATIO` | `AMT_ANNUITY / AMT_INCOME_TOTAL` | Annual debt-service burden relative to income |
+| `CREDIT_TERM` | `AMT_ANNUITY / AMT_CREDIT` | Implied repayment pace / inverse loan term |
+| `CREDIT_GOODS_RATIO` | `AMT_CREDIT / AMT_GOODS_PRICE` | Whether the client is borrowing more than the financed asset's value |
+| `AGE_YEARS` | `-DAYS_BIRTH / 365.25` | Applicant age in readable years |
+| `EMPLOYED_YEARS` | `-DAYS_EMPLOYED / 365.25` | Employment tenure in years (after fixing `365243` sentinel) |
+| `EMPLOYED_TO_AGE_RATIO` | `EMPLOYED_YEARS / AGE_YEARS` | Career stability relative to age |
 | `EXT_SOURCE_MEAN / MIN / PROD / NA_COUNT` | Aggregates of `EXT_SOURCE_1/2/3` | Combined external credit score signal (mean, worst-case, interaction, and missingness count) |
 
 ### Preprocessing Rules
