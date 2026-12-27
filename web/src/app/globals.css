@@ -23,6 +23,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Remove number input spinner arrows across all browsers for clean manual entry */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
